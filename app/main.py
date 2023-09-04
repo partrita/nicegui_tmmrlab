@@ -1,7 +1,8 @@
 import api_router
 import pages
-import home_page
 import theme
+import home_page
+import plot_graph
 
 from nicegui import app, ui
 
@@ -12,6 +13,10 @@ def index_page() -> None:
     with theme.frame(''):
         home_page.content()
 
+@ui.page('/plot')
+def plot_page() -> None:
+    with theme.frame(''):
+        plot_graph.content()
 
 # this call shows that you can also move the whole page creation into a separate file
 pages.create()

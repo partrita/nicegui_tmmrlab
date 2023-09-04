@@ -1,0 +1,18 @@
+from nicegui import ui
+from random import randint
+
+
+def content() -> None:
+    chart = ui.chart({'title': False, 'series': [{'data': [1, 2]}]}).classes('h-64')
+
+    def add():
+        chart.options['series'][0]['data'].append(randint(0, 100))
+        chart.update()
+
+    def clear():
+        chart.options['series'][0]['data'].clear()
+        ui.update(chart)
+    with ui.row():
+        ui.button('Add', on_click=add)
+        ui.button('Clear', on_click=clear)
+

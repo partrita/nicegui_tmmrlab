@@ -20,10 +20,12 @@ def frame(navtitle: str):
       warning='#e8c054',
     #   background='#f5f5f2',
       )
-    with ui.header().classes('justify-between text-white'):
+    with ui.header(elevated=True).classes('items-center justify-between text-white'):
         ui.label('Biohacker').classes('font-bold')
         ui.label(navtitle)
         with ui.row():
             menu()
     with ui.column().classes('absolute-center items-center'):
         yield
+    with ui.footer().style('background-color: #D1CFCF'):
+        ui.label('TaeyoonKim@2023')
