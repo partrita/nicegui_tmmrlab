@@ -1,5 +1,5 @@
 import theme
-
+import style
 from nicegui import ui
 
 
@@ -18,6 +18,7 @@ def create() -> None:
     @ui.page('/tools')
     def page_tools():
         with theme.frame('Simple calculator'):
+            style.heading("Tools")
             ui.label('Simple calculator').classes('text-h4 text-grey-8')
             ui.markdown('''This is **Markdown**.''')
             with ui.tabs().classes('w-full') as tabs:

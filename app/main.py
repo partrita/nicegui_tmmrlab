@@ -1,11 +1,10 @@
 import api_router
-import pages
+from pages import home_page, plot_graph, tool_pages
 import theme
-import home_page
-import plot_graph
 
 from nicegui import app, ui
 
+app.add_static_files('/static', 'static')
 
 # here we use our custom page decorator directly and just put the content creation into a separate function
 @ui.page('/')
@@ -19,7 +18,7 @@ def plot_page() -> None:
         plot_graph.content()
 
 # this call shows that you can also move the whole page creation into a separate file
-pages.create()
+tool_pages.create()
 
 # we can also use the APIRouter as described in https://nicegui.io/documentation/page#modularize_with_apirouter
 app.include_router(api_router.router)
