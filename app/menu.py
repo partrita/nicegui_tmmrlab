@@ -14,6 +14,7 @@ def menu() -> None:
             # ui.menu_item('About', on_click=lambda: ui.open('about'))
             ui.menu_item('Plot', on_click=lambda: ui.open('/plot'))
             ui.menu_item('Tools', on_click=lambda: ui.open('/tools'))
-            ui.menu_item('Blog', on_click=lambda: ui.open('/c'))
+            ui.menu_item('Test', on_click=lambda: ui.open('/c'))
             ui.separator()
+            ui.menu_item('Blog', on_click=lambda: ui.open('https://partrita.github.io/'))
             ui.menu_item('Close', on_click=menu.close)
