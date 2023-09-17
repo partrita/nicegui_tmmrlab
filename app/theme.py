@@ -21,11 +21,26 @@ def frame(navtitle: str):
     #   background='#f5f5f2',
       )
     with ui.header(elevated=True).classes('items-center justify-between text-white'):
-        ui.label('Biohacker').classes('font-bold')
+        ui.button(on_click=lambda: left_drawer.toggle(), icon='menu').props('flat color=white')
         ui.label(navtitle)
-        with ui.row():
-            menu()
+        ui.label('tomorrowlab').classes('font-bold')
+        # with ui.row():
+        #     menu()
+    with ui.left_drawer(top_corner=False, bottom_corner=False, fixed=False).style('background-color: #d7e3f4') as left_drawer:
+        with ui.column():
+          ui.label('LEFT DRAWER')
+          ui.link('Home', '/')
+          ui.link('Line plot', '/plot')
+          ui.link('Toolbox', '/toolbox')
+          ui.link('Example', '/c')
+          ui.separator()
+          ui.link('Blog', 'https://partrita.github.io/')
+          # ui.link('Close', on_click=menu.close)
     with ui.column().classes('absolute-center items-center'):
         yield
+    # with ui.right_drawer(fixed=False).style('background-color: #ebf1fa').props('bordered') as right_drawer:
+        # ui.label('RIGHT DRAWER')
     with ui.footer().style('background-color: #D1CFCF'):
         ui.label('TaeyoonKim@2023')
+
+        

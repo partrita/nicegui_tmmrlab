@@ -1,33 +1,52 @@
 import theme
 import style
-from nicegui import ui
 from .compute import (
     convert_unit,
     dna_oligo_analysis,
     dna_translate,
 )
 
-def create() -> None:
+from nicegui import APIRouter, ui
 
-    @ui.page('/tools')
-    def page_tools():
-        with theme.frame('work in progress'):
-            # style.heading("Tools")
-            ui.label("Biologist's simple calculator").classes('text-h4 text-grey-8')
-            ui.markdown('''실험에 자주 사용되는 **계산**을 도와주는 웹앱.''')
-            with ui.tabs().classes('w-full') as tabs:
-                one = ui.tab('더하기 계산기')
-                two = ui.tab('희석 계산기')
-            with ui.tab_panels(tabs, value=two).classes('w-full'):
-                with ui.tab_panel(one):
-                    ui.label('두가지 값을 더해주는 계산')
-                    result = ui.label("결과: ").classes('text-h4')
-                    value1 = ui.number(label='숫자1', value=1.0, format='%.2f', on_change=lambda e: result.set_text(f'결과: {e.value + value2.value}'))
-                    value2 = ui.number(label='숫자2', value=1.0, format='%.2f', on_change=lambda e: result.set_text(f'결과: {e.value + value1.value}'))
-                
-                with ui.tab_panel(two):
-                    ui.label('버퍼의 희석 배수를 계산하기')
-    
+router = APIRouter(prefix='/toolbox')
+
+@router.page('/')
+def example_page():
+    with theme.frame('Work in progress'):
+        ui.label(' Biohacker toolbox').classes('text-h4 text-grey-8')
+        ui.link(f'더하기', f'/toolbox/sum').classes('text-xl text-grey-8')
+        ui.link(f'곱하기', f'/toolbox/multiply').classes('text-xl text-grey-8')
+        for i in range(1, 4):
+            ui.link(f'Item {i}', f'/toolbox/items/{i}').classes('text-xl text-grey-8')
+
+
+@router.page('/items/{id}', dark=False)
+def item(id: str):
+    with theme.frame(f'- Example C{id} -'):
+        ui.label(f'Item  #{id}').classes('text-h4 text-grey-8')
+        ui.link('go back', router.prefix).classes('text-xl text-grey-8')
+
+
+@router.page('/sum', dark=False)
+def simple_cal():
+    with theme.frame(f'sum calculator'):
+        ui.label(f'sum calculator').classes('text-h4 text-grey-8')
+        ui.label('숫자 2개를 더하기')
+        result = ui.label("결과: ").classes('text-h4')
+        value1 = ui.number(label='숫자1', value=1.0, format='%.2f', on_change=lambda e: result.set_text(f'{e.value + value2.value}'))
+        value2 = ui.number(label='숫자2', value=1.0, format='%.2f', on_change=lambda e: result.set_text(f'{e.value + value1.value}'))
+        ui.link('목록으로', router.prefix).classes('text-xl text-grey-8')
+
+
+@router.page('/multiply', dark=False)
+def simple_cal():
+    with theme.frame(f'multiply calculator'):
+        ui.label(f'multiply calculator').classes('text-h4 text-grey-8')
+        ui.label('숫자 2개를 곱하기')
+        result = ui.label("결과: ").classes('text-h4')
+        value1 = ui.number(label='숫자1', value=1.0, format='%.2f', on_change=lambda e: result.set_text(f'{e.value * value2.value}'))
+        value2 = ui.number(label='숫자2', value=1.0, format='%.2f', on_change=lambda e: result.set_text(f'{e.value * value1.value}'))
+        ui.link('목록으로', router.prefix).classes('text-xl text-grey-8')
 
 
 

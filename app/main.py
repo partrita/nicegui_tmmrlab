@@ -1,7 +1,7 @@
 import api_router
 from pages import page_index
 from pages import plot_graph
-from tools import views as tool_view
+from toolbox import views as tool_view
 import theme
 
 from nicegui import app, ui
@@ -14,15 +14,20 @@ def index_page() -> None:
     with theme.frame(''):
         page_index.content()
 
+
+
+
 @ui.page('/plot')
 def plot_page() -> None:
     with theme.frame(''):
         plot_graph.content()
 
 # this call shows that you can also move the whole page creation into a separate file
-tool_view.create()
+# tool_view.create()
 
-# we can also use the APIRouter as described in https://nicegui.io/documentation/page#modularize_with_apirouter
+# we can also use the APIRouter as descPribed in https://nicegui.io/documentation/page#modularize_with_apirouter
 app.include_router(api_router.router)
+
+app.include_router(tool_view.router)
 
 ui.run(title='tomorrowlab', favicon="🔥")
