@@ -3,16 +3,18 @@ from random import randint
 
 
 def content() -> None:
-    chart = ui.chart({'title': False, 'series': [{'data': [1, 2]}]}).classes('h-64')
+    chart = ui.chart({"title": False, "series": [{"data": [1, 2]}]}).classes(
+        "h-50 w-50"
+    )
 
     def add():
-        chart.options['series'][0]['data'].append(randint(0, 100))
+        chart.options["series"][0]["data"].append(randint(0, 100))
         chart.update()
 
     def clear():
-        chart.options['series'][0]['data'].clear()
+        chart.options["series"][0]["data"].clear()
         ui.update(chart)
-    with ui.row():
-        ui.button('Add', on_click=add)
-        ui.button('Clear', on_click=clear)
 
+    with ui.row():
+        ui.button("Add", on_click=add)
+        ui.button("Clear", on_click=clear)

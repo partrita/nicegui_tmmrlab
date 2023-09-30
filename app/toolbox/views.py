@@ -1,53 +1,123 @@
+from nicegui import APIRouter, ui
+
 import theme
-import style
 from .compute import (
+    translate,
     convert_unit,
     dna_oligo_analysis,
     dna_translate,
 )
 
-from nicegui import APIRouter, ui
 
-router = APIRouter(prefix='/toolbox')
+def is_valid_dna(sequence):
+    seq = sequence.upper()
+    return len(seq) == (
+        seq.count("T") + seq.count("C") + seq.count("A") + seq.count("G")
+    )
 
-@router.page('/')
+
+# Views
+router = APIRouter(prefix="/toolbox")
+
+
+@router.page("/")
 def example_page():
-    with theme.frame('Work in progress'):
-        ui.label(' Biohacker toolbox').classes('text-h4 text-grey-8')
-        ui.link(f'더하기', f'/toolbox/sum').classes('text-xl text-grey-8')
-        ui.link(f'곱하기', f'/toolbox/multiply').classes('text-xl text-grey-8')
-        for i in range(1, 4):
-            ui.link(f'Item {i}', f'/toolbox/items/{i}').classes('text-xl text-grey-8')
+    with theme.frame("Work in progress"):
+        ui.label("Biology toolbox").classes("text-h4 text-grey-8")
+        ui.link(f"더하기", f"/toolbox/sum").classes("text-xl text-grey-8")
+        ui.link(f"곱하기", f"/toolbox/multi").classes("text-xl text-grey-8")
+        ui.link(f"버퍼 계산기", f"/toolbox/buffer").classes("text-xl text-grey-8")
+        ui.link(f"단백질 변환기", f"/toolbox/translation").classes("text-xl text-grey-8")
 
 
-@router.page('/items/{id}', dark=False)
-def item(id: str):
-    with theme.frame(f'- Example C{id} -'):
-        ui.label(f'Item  #{id}').classes('text-h4 text-grey-8')
-        ui.link('go back', router.prefix).classes('text-xl text-grey-8')
+@router.page("/sum", dark=False)
+def cal_sum():
+    with theme.frame(f"sum calculator"):
+        ui.label(f"sum calculator").classes("text-h4 text-grey-8")
+        ui.label("숫자 2개를 더하기")
+        result = ui.label("결과: ").classes("text-h4")
+        value1 = ui.number(
+            label="숫자1",
+            value=1.0,
+            format="%.2f",
+            on_change=lambda e: result.set_text(f"{e.value + value2.value}"),
+        )
+        value2 = ui.number(
+            label="숫자2",
+            value=1.0,
+            format="%.2f",
+            on_change=lambda e: result.set_text(f"{e.value + value1.value}"),
+        )
+        ui.link("뒤로가기", router.prefix).classes("text-sm text-grey-8")
 
 
-@router.page('/sum', dark=False)
-def simple_cal():
-    with theme.frame(f'sum calculator'):
-        ui.label(f'sum calculator').classes('text-h4 text-grey-8')
-        ui.label('숫자 2개를 더하기')
-        result = ui.label("결과: ").classes('text-h4')
-        value1 = ui.number(label='숫자1', value=1.0, format='%.2f', on_change=lambda e: result.set_text(f'{e.value + value2.value}'))
-        value2 = ui.number(label='숫자2', value=1.0, format='%.2f', on_change=lambda e: result.set_text(f'{e.value + value1.value}'))
-        ui.link('목록으로', router.prefix).classes('text-xl text-grey-8')
+@router.page("/multi", dark=False)
+def cal_multi() -> None:
+    with theme.frame(f"multiply calculator"):
+        ui.label(f"multiply calculator").classes("text-h4 text-grey-8")
+        ui.label("숫자 2개를 곱하기")
+        result = ui.label("결과: ").classes("text-h4")
+        value1 = ui.number(
+            label="숫자1",
+            value=1.0,
+            format="%.2f",
+            on_change=lambda e: result.set_text(f"{e.value * value2.value}"),
+        )
+        value2 = ui.number(
+            label="숫자2",
+            value=1.0,
+            format="%.2f",
+            on_change=lambda e: result.set_text(f"{e.value * value1.value}"),
+        )
+        ui.link("뒤로가기", router.prefix).classes("text-sm text-grey-8")
 
 
-@router.page('/multiply', dark=False)
-def simple_cal():
-    with theme.frame(f'multiply calculator'):
-        ui.label(f'multiply calculator').classes('text-h4 text-grey-8')
-        ui.label('숫자 2개를 곱하기')
-        result = ui.label("결과: ").classes('text-h4')
-        value1 = ui.number(label='숫자1', value=1.0, format='%.2f', on_change=lambda e: result.set_text(f'{e.value * value2.value}'))
-        value2 = ui.number(label='숫자2', value=1.0, format='%.2f', on_change=lambda e: result.set_text(f'{e.value * value1.value}'))
-        ui.link('목록으로', router.prefix).classes('text-xl text-grey-8')
+@router.page("/buffer", dark=False)
+def cal_buffer() -> None:
+    with theme.frame(f"Buffer calculator"):
+        ui.label(f"Buffer calculator").classes("text-h4 text-grey-8")
+        ui.label("필요한 농도의 용액을 만들기 위한 시약 양(g)")
+        result = ui.label("필요한 시약의 양(g): ").classes("text-h4")
+        volume = ui.number(
+            label="필요한 부피(L)",
+            value=1.0,
+            format="%.2f",
+            on_change=lambda e: result.set_text(f"{mw.value * molar.value / e.value}"),
+            validation={"Input needs to bigger than 0": lambda value: value > 0},
+        )
+        molar = ui.number(
+            label="필요한 농도(M)",
+            value=1.0,
+            format="%.2f",
+            on_change=lambda e: result.set_text(f"{e.value * mw.value / volume.value}"),
+            validation={"Input needs to bigger than 0": lambda value: value > 0},
+        )
+        mw = ui.number(
+            label="시약의 분자량",
+            value=1.0,
+            format="%.2f",
+            on_change=lambda e: result.set_text(
+                f"{e.value * molar.value / volume.value}"
+            ),
+            validation={"Input needs to bigger than 0": lambda value: value > 0},
+        )
+        ui.link("뒤로가기", router.prefix).classes("text-sm text-grey-8")
 
+
+@router.page("/translation", dark=False)
+def dna_translate() -> None:
+    with theme.frame(f"Dna translator"):
+        ui.label(f"DNA translate").classes("text-h4 text-grey-8")
+        ui.label("DNA 서열을 단백질 서열로 변환, 종결코돈은 '*'로 표기")
+        ui.textarea(
+            label="DNA sequence",
+            placeholder="start typing",
+            on_change=lambda e: result.set_text(translate(e.value.upper())),
+            validation={
+                "Input needs to DNA sequence": lambda value: is_valid_dna(value)
+            },
+        ).classes("w-96")
+        result = ui.label("").classes("text-sm")
 
 
 # def index(request):
@@ -352,7 +422,7 @@ def simple_cal():
 #         form=form,
 #         result=result)
 
-#TODO
+# TODO
 
 # 1. 단백질 농도 계산: a260 값과 단백질 서열을 입력하면, ex-coeff 값을 계산해서 농도를 알려줌
 # 2. 샘플 로딩 계산: 정제에 사용될 샘플의 양과 부피를 계산합니다. 이는 정제 프로세스의 최적화 및 샘플 손실을 최소화하는 데 도움이 됩니다.

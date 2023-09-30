@@ -1,26 +1,30 @@
+from nicegui import app, ui
 import api_router
-from pages import page_index
-from pages import plot_graph
+from pages import page_index, page_about, plot_graph
 from toolbox import views as tool_view
 import theme
 
-from nicegui import app, ui
+app.add_static_files("/static", "static")
 
-app.add_static_files('/static', 'static')
 
 # here we use our custom page decorator directly and just put the content creation into a separate function
-@ui.page('/')
+@ui.page("/")
 def index_page() -> None:
-    with theme.frame(''):
+    with theme.frame(""):
         page_index.content()
 
 
-
-
-@ui.page('/plot')
+@ui.page("/about")
 def plot_page() -> None:
-    with theme.frame(''):
+    with theme.frame(""):
+        page_about.content()
+
+
+@ui.page("/plot")
+def plot_page() -> None:
+    with theme.frame(""):
         plot_graph.content()
+
 
 # this call shows that you can also move the whole page creation into a separate file
 # tool_view.create()
@@ -30,4 +34,4 @@ app.include_router(api_router.router)
 
 app.include_router(tool_view.router)
 
-ui.run(title='tomorrowlab', favicon="🔥")
+ui.run(title="tomorrowlab", favicon="🔥")
