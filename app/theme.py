@@ -20,7 +20,7 @@ def frame(navtitle: str):
         warning="#e8c054",
         #   background='#f5f5f2',
     )
-    with ui.header().classes(
+    with ui.header(elevated=True).classes(
         replace="p-3 justify-between text-white row items-center"
     ) as header:
         ui.button(on_click=lambda: left_drawer.toggle(), icon="menu").props(
@@ -28,7 +28,7 @@ def frame(navtitle: str):
         )
         ui.label("TomorrowLab").classes("font-bold")
 
-    with ui.left_drawer().classes("bg-gray-100") as left_drawer:
+    with ui.left_drawer(value=False).classes("bg-gray-100") as left_drawer:
         left_menu()
 
     with ui.footer(value=False) as footer:

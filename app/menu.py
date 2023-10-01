@@ -1,27 +1,27 @@
-from nicegui import ui
+from nicegui import ui, Tailwind
+
+title_style = Tailwind().text_color('black-600').font_weight('bold')
+link_style = Tailwind().text_color('grey-8').text_align('left')
 
 
 def left_menu() -> None:
-    with ui.column().classes("items-center"):
-        ui.label("Side menu").classes("font-bold")
-        ui.link("Home", "/").classes()
-        ui.link("Toolbox", "/toolbox").classes()
-        ui.link("Blog", "https://partrita.github.io/").classes()
-        ui.link("LinePlot", "/plot").classes()
-    # result = ui.label().classes('mr-auto')
-    # with ui.row().classes('w-full items-center'):
-    # ui.button(on_click=lambda: right_drawer.toggle(), icon='menu').props('flat color=white')
-    # with ui.button(icon='menu').props('flat color=#f5f5f2'):
-    #     with ui.menu() as menu:
-    #         # ui.link('Home', '/').classes(replace='text-white')
-    #         # ui.link('Resume', '/a').classes(replace='text-white')
-    #         # ui.link('Blog', '/b').classes(replace='text-white')
-    #         # ui.link('About', '/c').classes(replace='text-white')
-    #         ui.menu_item('Home', on_click=lambda: ui.open('/'))
-    #         # ui.menu_item('About', on_click=lambda: ui.open('about'))
-    #         ui.menu_item('Line plot', on_click=lambda: ui.open('/plot'))
-    #         ui.menu_item('Toolbox', on_click=lambda: ui.open('/toolbox'))
-    #         ui.menu_item('Example', on_click=lambda: ui.open('/c'))
-    #         ui.separator()
-    #         ui.menu_item('Blog', on_click=lambda: ui.open('https://partrita.github.io/'))
-    #         ui.menu_item('Close', on_click=menu.close)
+    with ui.column().classes(""):
+        ui.label("Side menu").tailwind(title_style)
+        ui.link("Home", "/").tailwind(link_style)
+        ui.link("About", "/about").tailwind(link_style)
+        ui.link("Blog", "https://partrita.github.io/").tailwind(link_style)
+        ui.separator()
+        ui.label("Toolbox").tailwind(title_style)
+        ui.link(f"더하기", f"/toolbox/sum").tailwind(link_style)
+        ui.link(f"곱하기", f"/toolbox/multi").tailwind(link_style)
+        ui.link(f"버퍼 계산기", f"/toolbox/cal_buffer").tailwind(link_style)
+        ui.link(f"버퍼 희석 계산기", f"/toolbox/cal_buffer_dilute").tailwind(link_style)
+        ui.link(f"선형 유속 계산기", f"/toolbox/cal_linearflow").tailwind(link_style)
+        ui.link(f"부피 유속 계산기", f"/toolbox/cal_flowrate").tailwind(link_style)
+        ui.link(f"Residence time 계산기", f"/toolbox/cal_residence").tailwind(link_style)
+        ui.link(f"단백질 농도 계산기", f"/toolbox/cal_protein_mol").tailwind(link_style)
+        ui.link(f"단백질 변환", f"/toolbox/trans_dna").tailwind(link_style)
+        ui.separator()
+        ui.label("Web apps").tailwind(title_style)
+        ui.link("Analog clock", "/clock").tailwind(link_style)       
+        ui.link("LinePlot", "/plot").tailwind(link_style)

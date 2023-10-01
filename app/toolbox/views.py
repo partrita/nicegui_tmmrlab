@@ -1,6 +1,16 @@
-from nicegui import APIRouter, ui
+# TODO
+# 1. 단백질 농도 계산: a260 값과 단백질 서열을 입력하면, ex-coeff 값을 계산해서 농도를 알려줌
+# 2. 샘플 로딩 계산: 정제에 사용될 샘플의 양과 부피를 계산합니다. 이는 정제 프로세스의 최적화 및 샘플 손실을 최소화하는 데 도움이 됩니다.
+# 3. 통계 분석: 실험 결과의 유의성을 평가하기 위해 통계 분석을 수행합니다. 대표적으로 평균, 표준 편차, t-검정 등이 있습니다.
+# 분자 생물학 계산: 분자 생물학 실험에서는 DNA, RNA, 단백질 등의 분자량, 용량, 농도 등을 계산합니다. 대표적으로 DNA 양 계산, PCR 계산, Western blot 계산 등이 있습니다.
+# 4. pH 계산: pH는 단백질의 안정성 및 활성에 영향을 미치는 중요한 요소입니다. pH를 조절하여 단백질 안정성을 유지하고 적절한 활성을 유지할 수 있습니다.
+# 샘플의 분자량 계산: 분리 기술에 따라 샘플의 분자량을 계산합니다. 이는 단백질의 순도와 활성을 평가하는 데 도움이 됩니다.
+# 참고: https://www.sigmaaldrich.com/KR/ko/support/calculators-and-apps
+
+from nicegui import APIRouter, ui, Tailwind
 
 import theme
+import math
 from .compute import (
     translate,
     convert_unit,
@@ -8,425 +18,337 @@ from .compute import (
     dna_translate,
 )
 
+# tailwind style
+title = Tailwind().font_weight('extrabold').text_color('blue-600')
+desc = Tailwind().font_weight('medium').text_color('gray-600').font_size('base')
+input = Tailwind().font_weight('bold').font_size('lg')
+output = Tailwind().font_weight('bold').font_size('lg')
 
-def is_valid_dna(sequence):
+# validator fuction
+def is_valid_dna(sequence:str) -> bool:
     seq = sequence.upper()
     return len(seq) == (
         seq.count("T") + seq.count("C") + seq.count("A") + seq.count("G")
     )
 
+def is_valid_protein(sequence:str) -> bool:
+    # 아미노산 코드와 검증에 사용할 문자열을 정의합니다.
+    amino_acids = "ACDEFGHIKLMNPQRSTVWY"
+    sequence = sequence.upper()  # 대소문자를 구분하지 않도록 대문자로 변환
 
-# Views
+    # 입력된 서열이 아미노산 코드로만 이루어져 있는지 확인합니다.
+    for aa in sequence:
+        if aa not in amino_acids:
+            return False, f"'{aa}'는 올바른 아미노산 코드가 아닙니다."
+
+    # 모든 확인 사항을 통과하면 유효한 서열로 간주
+    return True, "유효한 단백질 서열입니다."
+
+# Index view
 router = APIRouter(prefix="/toolbox")
-
-
 @router.page("/")
 def example_page():
-    with theme.frame("Work in progress"):
-        ui.label("Biology toolbox").classes("text-h4 text-grey-8")
-        ui.link(f"더하기", f"/toolbox/sum").classes("text-xl text-grey-8")
-        ui.link(f"곱하기", f"/toolbox/multi").classes("text-xl text-grey-8")
-        ui.link(f"버퍼 계산기", f"/toolbox/buffer").classes("text-xl text-grey-8")
-        ui.link(f"단백질 변환기", f"/toolbox/translation").classes("text-xl text-grey-8")
+    with theme.frame("Toolbox"):
+        ui.image("/static/logo_biohacker.png").classes("h-48 w-48")
+        # ui.label("Still in progress").classes("text-h5")
+        ui.link(f"더하기", f"/toolbox/sum")
+        ui.link(f"곱하기", f"/toolbox/multi")
+        ui.link(f"버퍼 계산기", f"/toolbox/cal_buffer")
+        ui.link(f"버퍼 희석 계산기", f"/toolbox/cal_buffer_dilute")
+        ui.link(f"선형 유속 계산기", f"/toolbox/cal_linearflow")
+        ui.link(f"부피 유속 계산기", f"/toolbox/cal_flowrate")
+        ui.link(f"Residence time 계산기", f"/toolbox/cal_residence")
+        ui.link(f"단백질 농도 계산기", f"/toolbox/cal_protein_mol")
+        ui.link(f"단백질 변환", f"/toolbox/trans_dna")
 
-
+# Detaill view
 @router.page("/sum", dark=False)
 def cal_sum():
-    with theme.frame(f"sum calculator"):
-        ui.label(f"sum calculator").classes("text-h4 text-grey-8")
-        ui.label("숫자 2개를 더하기")
-        result = ui.label("결과: ").classes("text-h4")
-        value1 = ui.number(
-            label="숫자1",
-            value=1.0,
-            format="%.2f",
-            on_change=lambda e: result.set_text(f"{e.value + value2.value}"),
-        )
-        value2 = ui.number(
-            label="숫자2",
-            value=1.0,
-            format="%.2f",
-            on_change=lambda e: result.set_text(f"{e.value + value1.value}"),
-        )
-        ui.link("뒤로가기", router.prefix).classes("text-sm text-grey-8")
+    with theme.frame(f"더하기"):
+        with ui.card().classes("w-96"):
+            ui.label(f"더하기 계산기").classes("text-h4")
+            ui.label("숫자 더하기").classes("text-grey-7")
+            result = ui.label("결과: ").classes("text-h5 text-grey-8")
+            value1 = ui.number(
+                label="숫자1",
+                value=1.0,
+                format="%.2f",
+                on_change=lambda e: result.set_text(f"{e.value + value2.value}"),
+            )
+            value2 = ui.number(
+                label="숫자2",
+                value=1.0,
+                format="%.2f",
+                on_change=lambda e: result.set_text(f"{e.value + value1.value}"),
+            )
+        ui.link("뒤로가기", router.prefix).classes("text-sm text-grey-7")
 
 
 @router.page("/multi", dark=False)
 def cal_multi() -> None:
-    with theme.frame(f"multiply calculator"):
-        ui.label(f"multiply calculator").classes("text-h4 text-grey-8")
-        ui.label("숫자 2개를 곱하기")
-        result = ui.label("결과: ").classes("text-h4")
-        value1 = ui.number(
-            label="숫자1",
-            value=1.0,
-            format="%.2f",
-            on_change=lambda e: result.set_text(f"{e.value * value2.value}"),
-        )
-        value2 = ui.number(
-            label="숫자2",
-            value=1.0,
-            format="%.2f",
-            on_change=lambda e: result.set_text(f"{e.value * value1.value}"),
-        )
-        ui.link("뒤로가기", router.prefix).classes("text-sm text-grey-8")
+    with theme.frame(f"곱하기 계산기"):
+        with ui.card().classes("w-96"):
+            ui.label(f"곱하기 계산기").classes("text-h4")
+            ui.label("숫자 2개 곱하기").classes("text-grey-7")
+            result = ui.label("결과: ").classes("text-h5 text-grey-8")
+            value1 = ui.number(
+                label="숫자1",
+                value=1.0,
+                format="%.2f",
+                on_change=lambda e: result.set_text(f"{e.value * value2.value}"),
+            )
+            value2 = ui.number(
+                label="숫자2",
+                value=1.0,
+                format="%.2f",
+                on_change=lambda e: result.set_text(f"{e.value * value1.value}"),
+            )
+        ui.link("뒤로가기", router.prefix).classes("text-sm text-grey-7")
 
 
-@router.page("/buffer", dark=False)
+@router.page("/cal_buffer", dark=False)
 def cal_buffer() -> None:
     with theme.frame(f"Buffer calculator"):
-        ui.label(f"Buffer calculator").classes("text-h4 text-grey-8")
-        ui.label("필요한 농도의 용액을 만들기 위한 시약 양(g)")
-        result = ui.label("필요한 시약의 양(g): ").classes("text-h4")
-        volume = ui.number(
-            label="필요한 부피(L)",
-            value=1.0,
-            format="%.2f",
-            on_change=lambda e: result.set_text(f"{mw.value * molar.value / e.value}"),
-            validation={"Input needs to bigger than 0": lambda value: value > 0},
-        )
-        molar = ui.number(
-            label="필요한 농도(M)",
-            value=1.0,
-            format="%.2f",
-            on_change=lambda e: result.set_text(f"{e.value * mw.value / volume.value}"),
-            validation={"Input needs to bigger than 0": lambda value: value > 0},
-        )
-        mw = ui.number(
-            label="시약의 분자량",
-            value=1.0,
-            format="%.2f",
-            on_change=lambda e: result.set_text(
-                f"{e.value * molar.value / volume.value}"
-            ),
-            validation={"Input needs to bigger than 0": lambda value: value > 0},
-        )
+        with ui.card().classes("w-96"):
+            ui.label(f"버퍼 계산기").classes("text-h4")
+            ui.label("원하는 농도의 용액을 만들기 위한 시약 양(g)").classes("text-grey-7")
+            ui.markdown("""
+                        **Molar solution equation:**
+
+                        desired molarity×formula weight×solution final volume(L)=grams needed
+                        """)
+            result = ui.label("필요한 시약(g): ").classes("text-h5 text-grey-8")
+            volume = ui.number(
+                label="원하는 부피(L)",
+                value=1.0,
+                format="%.2f",
+                on_change=lambda e: result.set_text(f"{mw.value * molar.value / e.value} g"),
+                validation={"Input needs to bigger than 0": lambda value: value > 0},
+            )
+            molar = ui.number(
+                label="원하는 농도(M)",
+                value=1.0,
+                format="%.2f",
+                on_change=lambda e: result.set_text(f"{e.value * mw.value / volume.value} g"),
+                validation={"Input needs to bigger than 0": lambda value: value > 0},
+            )
+            mw = ui.number(
+                label="시약의 분자량(g/mol)",
+                value=1.0,
+                format="%.2f",
+                on_change=lambda e: result.set_text(
+                    f"{e.value * molar.value / volume.value} g"
+                ),
+                validation={"Input needs to bigger than 0": lambda value: value > 0},
+            )
+        ui.link("뒤로가기", router.prefix).classes("text-sm text-grey-7")
+
+
+@router.page("/cal_buffer_dilute", dark=False)
+def cal_buffer_dilute() -> None:
+    with theme.frame(f""):
+        with ui.card().classes("w-96"):
+            ui.label(f"버퍼 희석 계산기").classes("text-h4")
+            ui.label("Stock 버퍼의 넣어줄 양(L)을 계산하기").classes("text-grey-7")
+            ui.markdown("""
+                        **Equation:**
+
+                        desired molarity(M)×solution final volume(L)/stock buffermolarity(M)=stock solution volume(L) needed
+                        """)
+            result = ui.label("필요한 Stock 버퍼의 양(L): ").classes("text-h5 text-grey-8")
+            volume1 = ui.number(
+                label="원하는 부피(L)",
+                value=1.0,
+                format="%.2f",
+                on_change=lambda e: result.set_text(f"{e.value * molar1.value / molar2.value} L"),
+                validation={"Input needs to bigger than 0": lambda value: value > 0},
+            )
+            molar1 = ui.number(
+                label="원하는 농도(M)",
+                value=1.0,
+                format="%.2f",
+                on_change=lambda e: result.set_text(f"{e.value * volume1.value / molar2.value} L"),
+                validation={"Input needs to bigger than 0": lambda value: value > 0},
+            )
+            molar2 = ui.number(
+                label="시약의 분자량(g/mol)",
+                value=1.0,
+                format="%.2f",
+                on_change=lambda e: result.set_text(
+                    f"{volume1.value * molar1.value / e.value} L"
+                ),
+                validation={"Input needs to bigger than 0": lambda value: value > 0},
+            )
+        ui.link("뒤로가기", router.prefix).classes("text-sm text-grey-7")
+
+@router.page("/cal_protein_mol", dark=False)
+def cal_protein_mol() -> None:
+    with theme.frame(f""):
+        with ui.card().classes("w-96"):
+            ui.label(f"단백질 몰농도 계산기").classes("text-h4")
+            ui.label("단백질 농도를 몰 농도로 변환하기").classes("text-grey-7")
+            ui.markdown("""
+                        **Equation:**
+
+                        Molarity (M) = (Mass (g) / Molecular Weight (g/mol)) * 1000
+                        """)
+            result = ui.label("단백질의 농도(mM): ").classes("text-h5 text-grey-8")
+            conc = ui.number(
+                label="단백질의 농도(mg/ml)",
+                value=1.0,
+                format="%.2f",
+                on_change=lambda e: result.set_text(f"{e.value/1000/(mw.value*1000)*1000} mM"),
+                validation={"Input needs to bigger than 0": lambda value: value > 0},
+            )
+            mw = ui.number(
+                label="단백질의 분자량(kDa)",
+                value=150,
+                on_change=lambda e: result.set_text(f"{conc.value/1000/(e.value*1000)*1000} mM"),
+                validation={"Input needs to bigger than 0": lambda value: value > 0},
+            )
+        ui.link("뒤로가기", router.prefix).classes("text-sm text-grey-7")
+
+@router.page("/cal_linearflow", dark=False)
+def cal_linearflow() -> None:
+    with theme.frame(f""):
+        with ui.card().classes("w-96"):
+            ui.label(f"선형 유속(linear flow) 계산기").classes("text-h4")
+            ui.label("컬럼에 지나가는 용매의 속도를 계산하기").classes("text-grey-7")
+            ui.markdown("""
+                        **Equation:**
+
+                        Volumetric flow rate (L/h) = (flow velocity (cm/h) * (column crossectional area (cm2) /1000).
+
+                        ##### From mL/min to using a syringe
+                        - 1 mL/min = approximately 30 drops/min on a HiTrap 1 mL column
+                        - 5 mL/min = approximately 120 drops/min on a HiTrap 5 mL column
+                        """)
+            result = ui.label("선형 유속(cm/h): ").classes("text-h5 text-grey-8")
+            flowrate = ui.number(
+                label="부피 유속(ml/min)",
+                value=1.0,
+                format="%.2f",
+                on_change=lambda e: result.set_text(f"{(e.value*60)/(math.pi*((diameter.value/2)**2))} cm/h"),
+                validation={"Input needs to bigger than 0": lambda value: value > 0},
+            )
+            diameter = ui.number(
+                label="컬럼의 지름(cm)",
+                value=1,
+                on_change=lambda e: result.set_text(f"{(flowrate.value*60)/(math.pi*((e.value/2)**2))} cm/h"),
+                validation={"Input needs to bigger than 0": lambda value: value > 0},
+            )
+        ui.link("뒤로가기", router.prefix).classes("text-sm text-grey-7")
+@router.page("/cal_flowrate", dark=False)
+def cal_flowrate() -> None:
+    with theme.frame(f""):
+        with ui.card().classes("w-96"):
+            ui.label(f"유속(flowrate) 계산기").classes("text-h4")
+            ui.label("컬럼에 지나가는 용매의 속도를 계산하기").classes("text-grey-7")
+            ui.markdown("""
+                        **Equation:**
+
+                        Volumetric flow rate (L/h) = (flow velocity (cm/h) * (column crossectional area (cm2) /1000).
+
+                        ##### From mL/min to using a syringe
+                        - 1 mL/min = approximately 30 drops/min on a HiTrap 1 mL column
+                        - 5 mL/min = approximately 120 drops/min on a HiTrap 5 mL column
+                        """)
+            result = ui.label("부피 유속(ml/min): ").classes("text-h5 text-grey-8")
+            linearflow = ui.number(
+                label="선형 유속(cm/h)",
+                value=305,
+                on_change=lambda e: result.set_text(f"{e.value*(math.pi*(diameter.value/2)**2)/60} ml/min"),
+                validation={"Input needs to bigger than 0": lambda value: value > 0},
+            )
+            diameter = ui.number(
+                label="컬럼의 지름(cm)",
+                value=1,
+                on_change=lambda e: result.set_text(f"{linearflow.value*(math.pi*(e.value/2)**2)/60} ml/min"),
+                validation={"Input needs to bigger than 0": lambda value: value > 0},
+            )
+        ui.link("뒤로가기", router.prefix).classes("text-sm text-grey-7")
+
+@router.page("/cal_residence", dark=False)
+def cal_residence() -> None:
+    with theme.frame(f""):
+        with ui.card().classes("w-96"):
+            ui.label(f"Residence time 계산기").classes("text-h4")
+            ui.label("컬럼에 용매가 머무르는 시간을 계산하기").classes("text-grey-7")
+            # ui.markdown("""
+            #             **Equation:**
+
+            #             Volumetric flow rate (L/h) = (flow velocity (cm/h) * (column crossectional area (cm2) /1000).
+            #             """)
+            result = ui.label("Residence time(min): ").classes("text-h5 text-grey-8")
+            flowrate = ui.number(
+                label="선형 유속(cm/h)",
+                value=305.0,
+                format="%.2f",
+                on_change=lambda e: result.set_text(f"{bed_height.value/e.value*60} min"),
+                validation={"Input needs to bigger than 0": lambda value: value > 0},
+            )
+            bed_height = ui.number(
+                label="컬럼의 길이(cm)",
+                value=10,
+                on_change=lambda e: result.set_text(f"{e.value/flowrate.value*60} min"),
+                validation={"Input needs to bigger than 0": lambda value: value > 0},
+            )
+        ui.link("뒤로가기", router.prefix).classes("text-sm text-grey-7")
+
+@router.page("/trans_dna", dark=False)
+def trans_dna() -> None:
+    with theme.frame(f"DNA translator"):
+        with ui.card().classes("w-96"):
+            ui.label(f"DNA 서열 번역").classes("text-h4")
+            ui.label("DNA 서열을 단백질 서열로 변환하기, 종결코돈은 '*'로 표기").classes("text-grey-7")
+            ui.textarea(
+                label="DNA sequence",
+                placeholder="start typing",
+                on_change=lambda e: result.set_text(translate(e.value.upper())),
+                validation={
+                    "Input needs to DNA sequence": lambda value: is_valid_dna(value)
+                },
+            ).classes("w-80")
+            ui.label("단백질 서열:").classes("text-grey-7")
+            result = ui.label("").classes("text-sm")
         ui.link("뒤로가기", router.prefix).classes("text-sm text-grey-8")
 
+def calculate_tm(dna_sequence:str) -> str:
+    """
+    Calculate the melting temperature (Tm) of a DNA sequence.
 
-@router.page("/translation", dark=False)
-def dna_translate() -> None:
-    with theme.frame(f"Dna translator"):
-        ui.label(f"DNA translate").classes("text-h4 text-grey-8")
-        ui.label("DNA 서열을 단백질 서열로 변환, 종결코돈은 '*'로 표기")
-        ui.textarea(
-            label="DNA sequence",
-            placeholder="start typing",
-            on_change=lambda e: result.set_text(translate(e.value.upper())),
-            validation={
-                "Input needs to DNA sequence": lambda value: is_valid_dna(value)
-            },
-        ).classes("w-96")
-        result = ui.label("").classes("text-sm")
+    Parameters:
+    - dna_sequence (str): The input DNA sequence (e.g., "ATGCATGC").
 
+    Returns:
+    - tm (float): The melting temperature in degrees Celsius (°C).
+    """
 
-# def index(request):
-#     tools_dict = {
-#         "버퍼 몰농도 계산기": [
-#             reverse("tools:buffer"),
-#             "원하는 몰농도의 버퍼를 만들기 위한 시약의 양을 계산하기",
-#         ],
-#         "버퍼 희석 계산기": [
-#             reverse("tools:buffermix"),
-#             "버퍼의 희석 배수를 계산하기",
-#         ],
-#         "단백질 몰농도 계산기": [
-#             reverse("tools:molar"),
-#             "단백질 농도를 몰 농도로 변환하기",
-#         ],
-#         "Flowrate 계산기": [
-#             reverse("tools:flowrate"),
-#             "컬럼에 지나가는 용매의 속도를 계산하기",
-#         ],
-#         "Linear flow 계산기": [
-#             reverse("tools:linearflow"),
-#             "컬럼에 지나가는 샘플의 등속 속도를 계산하기",
-#         ],
-#         "Residence time 계산기": [
-#             reverse("tools:residencetime"),
-#             "컬럼에 용매가 머무르는 시간을 계산하기",
-#         ],
-#         "올리고 계산기": [
-#             reverse("tools:oligo"),
-#             "짧은 DNA 서열의 Tm 값을 계산하고 reverse compliment 서열 만들기",
-#         ],
-#         "DNA서열 번역기": [
-#             reverse("tools:translate"),
-#             "DNA 서열을 아미노산 서열로 변환하기",
-#         ],
-#         # "DNA 서열 맞춰보기": [
-#         #     reverse("tools:molar"),
-#         #     "두 DNA 서열을 비교하기",
-#         # ],
-#     }
-#     return render(
-#         request,
-#         "tools/tool_list.html",
-#         {"tools": tools_dict},
-#     )
+    # Count the number of GC and AT base pairs
+    gc_count = dna_sequence.count('GC')
+    at_count = dna_sequence.count('AT')
 
+    # Calculate the Tm using the nearest-neighbor model
+    tm = (gc_count * 4) + (at_count * 2)
 
-# def stock_buffer(request):
-#     name = "버퍼 제조 계산기"
-#     about = ""
-#     result = None
-#     if request.method == "POST":
-#         form = StockBufferForm(request.POST)
-#         if form.is_valid():
-#             form_data = form.save(commit=False)
-#             result = (
-#                 form_data.Mw
-#                 * form_data.Molar
-#                 * form_data.MolarUnit
-#                 * form_data.Volume
-#                 * form_data.VolumeUnit
-#             )
-#             result = convert_unit(result, "g")
+    return tm
 
-#     else:
-#         form = StockBufferForm()
-#     return render(
-#         request,
-#         "tools/tool_detail.html",
-#         {
-#             "form": form,
-#             "result": result,
-#             "name": name,
-#             "about": about,
-#         },
-#     )
+from Bio.SeqUtils import MeltingTemp
 
-
-# def buffer_mix(request):
-#     name = "버퍼 희석 계산기"
-#     about = ""
-#     result = None
-#     if request.method == "POST":
-#         form = BufferMixForm(request.POST)
-#         if form.is_valid():
-#             form_data = form.save(commit=False)
-#             result = (
-#                 form_data.Molar2
-#                 * form_data.MolarUnit2
-#                 * form_data.Volume
-#                 * form_data.VolumeUnit
-#             ) / (form_data.Molar1 * form_data.MolarUnit1)
-#             result = convert_unit(result, "L")
-
-#     else:
-#         form = BufferMixForm()
-#     return render(
-#         request,
-#         "tools/tool_detail.html",
-#         {
-#             "form": form,
-#             "result": result,
-#             "name": name,
-#             "about": about,
-#         },
-#     )
-
-
-# def molar_concentration(request):
-#     name = "단백질 몰농도 계산기"
-#     about = "단백질 농도를 몰 농도로 변환해 줍니다. 적어도 단백질의 크기는 알고 있어야 합니다."
-#     result = None
-#     if request.method == "POST":
-#         form = MolarConcentrationForm(request.POST)
-#         if form.is_valid():
-#             form_data = form.save(commit=False)
-#             result = (form_data.Amount * form_data.AmountUnit) / (
-#                 (form_data.Mw * 1000) * (form_data.Volume * form_data.VolumeUnit)
-#             )
-#             result = convert_unit(result, "M")
-#     else:
-#         form = MolarConcentrationForm()
-#     return render(
-#         request,
-#         "tools/tool_detail.html",
-#         {
-#             "form": form,
-#             "result": result,
-#             "name": name,
-#             "about": about,
-#         },
-#     )
-
-
-# def flowrate(request):
-#     name = "Flowrate 계산기"
-#     about = "AKTA에 사용되는 chromatography colum의 flow rate를 계산한다."
-#     form = FlowrateForm()
-#     result = None
-#     if request.method == "POST":
-#         form = FlowrateForm(request.POST)
-#         if form.is_valid():
-#             form_data = form.save(commit=False)
-#             result = (
-#                 (form_data.linearflow)
-#                 / 60.0
-#                 * (math.pi * (form_data.diameter) ** 2)
-#                 / 4.0
-#             )
-#             result = f"{result:.3f} ml/min"
-#     else:
-#         form = FlowrateForm()
-#     return render(
-#         request,
-#         "tools/tool_detail.html",
-#         {
-#             "form": form,
-#             "result": result,
-#             "name": name,
-#             "about": about,
-#         },
-#     )
-
-
-# def linearflow(request):
-#     name = "Linear flow 계산기"
-#     about = "AKTA에 사용되는 chromatography colum의 flow rate를 계산한다."
-#     form = LinearflowForm()
-#     result = None
-#     if request.method == "POST":
-#         form = LinearflowForm(request.POST)
-#         if form.is_valid():
-#             form_data = form.save(commit=False)
-#             result = (
-#                 form_data.volumeflow * 60.0 * 4 / (math.pi * (form_data.diameter) ** 2)
-#             )
-#             result = f"{result:.3f} cm/h"
-#     else:
-#         form = LinearflowForm()
-#     return render(
-#         request,
-#         "tools/tool_detail.html",
-#         {
-#             "form": form,
-#             "result": result,
-#             "name": name,
-#             "about": about,
-#         },
-#     )
-
-
-# def residencetime(request):
-#     name = "Residence time 계산기"
-#     form = ResiencetimeForm()
-#     result = None
-#     if request.method == "POST":
-#         form = ResiencetimeForm(request.POST)
-#         if form.is_valid():
-#             form_data = form.save(commit=False)
-#             result = (form_data.bedhight / form_data.linearflow) * 60.0
-#             result = f"{result:.3f} min"
-#     else:
-#         form = ResiencetimeForm()
-#     return render(
-#         request,
-#         "tools/tool_detail.html",
-#         {
-#             "form": form,
-#             "result": result,
-#             "name": name,
-#         },
-#     )
-
-
-# def oligo(request):
-#     name = "Oligo 계산기"
-#     about = "Primer를 만들때 필요한 정보를 계산해줍니다."
-#     form = OligoForm()
-#     result = None
-#     if request.method == "POST":
-#         form = OligoForm(request.POST)
-#         if form.is_valid():
-#             form_data = form.save(commit=False)
-#             dna = "".join(form_data.query_seq.split())
-#             result = dna_oligo_analysis(dna)
-#     else:
-#         form = OligoForm()
-#     return render(
-#         request,
-#         "tools/cal_DNA.html",
-#         {
-#             "form": form,
-#             "result": result,
-#             "name": name,
-#             "about": about,
-#         },
-#     )
-
-
-# def translate(request):
-#     name = "DNA 번역기"
-#     about = "앞으로 뒤로 모든 가능한 단백질 서열로 번역하기"
-#     form = TranslateForm()
-#     result = None
-#     if request.method == "POST":
-#         form = TranslateForm(request.POST)
-#         if form.is_valid():
-#             form_data = form.save(commit=False)
-#             dna = "".join(form_data.query_seq.split())
-#             result = dna_translate(dna)
-#     else:
-#         form = TranslateForm()
-#     return render(
-#         request,
-#         "tools/cal_DNA.html",
-#         {
-#             "form": form,
-#             "result": result,
-#             "name": name,
-#             "about": about,
-#         },
-#     )
-
-
-# @app.route('/oligo', methods=['GET', 'POST'])
-# def oligo():
-#     form = OligoForm()
-#     result = None
-#     if form.validate_on_submit():
-#         dna = ''.join(form.target_seq.data.split())
-#         result = Oligo(dna)
-#     return render_template(
-#         'cal_oligo.html', form=form, result=result, title='Oligo tool_detail')
-#
-# @app.route('/translate', methods=['GET', 'POST'])
-# def trans():
-#     form = TranslateForm()
-#     result = None
-#     if form.validate_on_submit():
-#         dna = ''.join(form.target_seq.data.split())
-#         result = Translate(dna)
-#     return render_template(
-#         'cal_translate.html',
-#         form=form,
-#         result=result,
-#         title='Protein Translator')
-#
-# @app.route('/alignment', methods=['GET', 'POST'])
-# def alignment():
-#     form = AlignmentForm()
-#     result = None
-#     if form.validate_on_submit():
-#         # target = ''.join(form.target_seq.data.split())
-#         target = form.target_seq.data
-#         # query = ''.join(form.query_seq.data.split())
-#         query = form.query_seq.data
-#         result = Alignment(target, query)
-#     return render_template(
-#         'seq_alignment.html',
-#         title='All in one alignment',
-#         form=form,
-#         result=result)
-
-# TODO
-
-# 1. 단백질 농도 계산: a260 값과 단백질 서열을 입력하면, ex-coeff 값을 계산해서 농도를 알려줌
-# 2. 샘플 로딩 계산: 정제에 사용될 샘플의 양과 부피를 계산합니다. 이는 정제 프로세스의 최적화 및 샘플 손실을 최소화하는 데 도움이 됩니다.
-# 3. 통계 분석: 실험 결과의 유의성을 평가하기 위해 통계 분석을 수행합니다. 대표적으로 평균, 표준 편차, t-검정 등이 있습니다.
-# 분자 생물학 계산: 분자 생물학 실험에서는 DNA, RNA, 단백질 등의 분자량, 용량, 농도 등을 계산합니다. 대표적으로 DNA 양 계산, PCR 계산, Western blot 계산 등이 있습니다.
-# 4. pH 계산: pH는 단백질의 안정성 및 활성에 영향을 미치는 중요한 요소입니다. pH를 조절하여 단백질 안정성을 유지하고 적절한 활성을 유지할 수 있습니다.
-# 샘플의 분자량 계산: 분리 기술에 따라 샘플의 분자량을 계산합니다. 이는 단백질의 순도와 활성을 평가하는 데 도움이 됩니다.
+@router.page("/tm_dna", dark=False)
+def tm_dna() -> None:
+    with theme.frame(f"DNA Tm calculator"):
+        with ui.card().classes("w-96"):
+            ui.label(f"DNA 서열의 Tm(녹는 점) 값 계산").classes("text-h4")
+            ui.label("간단한 Tm 값을 계산하는 방법으로 서열 내의 GC 및 AT 쌍의 수를 고려하여 Tm 값을 계산합니다.").classes("text-grey-7")
+            ui.textarea(
+                label="DNA sequence",
+                placeholder="start typing",
+                on_change=lambda e: result.set_text(MeltingTemp.Tm_NN(e.value.upper())),
+                validation={
+                    "Input needs to DNA sequence": lambda value: is_valid_dna(value)
+                },
+            ).classes("w-80")
+            ui.label("The melting temperature(°C):").classes("text-grey-7")
+            result = ui.label("").classes("text-sm")
+        ui.link("뒤로가기", router.prefix).classes("text-sm text-grey-8")
