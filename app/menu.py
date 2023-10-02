@@ -1,17 +1,21 @@
 from nicegui import ui, Tailwind
 
-title_style = Tailwind().text_color('black-600').font_weight('bold')
-link_style = Tailwind().text_color('grey-8').text_align('left')
+title_style = Tailwind().text_color("black-600").font_weight("bold")
+link_style = Tailwind().text_color("grey-8").text_align("left")
 
 
 def left_menu() -> None:
     with ui.column().classes(""):
-        ui.label("Side menu").tailwind(title_style)
+        with ui.row():
+            ui.icon("menu_book", color="").classes("text-xl")
+            ui.label("Side menu").tailwind(title_style)
         ui.link("Home", "/").tailwind(link_style)
         ui.link("About", "/about").tailwind(link_style)
         ui.link("Blog", "https://partrita.github.io/").tailwind(link_style)
         ui.separator()
-        ui.label("Toolbox").tailwind(title_style)
+        with ui.row():
+            ui.icon("handyman", color="").classes("text-xl")
+            ui.label("Toolbox").tailwind(title_style)
         ui.link(f"더하기", f"/toolbox/sum").tailwind(link_style)
         ui.link(f"곱하기", f"/toolbox/multi").tailwind(link_style)
         ui.link(f"버퍼 계산기", f"/toolbox/cal_buffer").tailwind(link_style)
@@ -22,6 +26,8 @@ def left_menu() -> None:
         ui.link(f"단백질 농도 계산기", f"/toolbox/cal_protein_mol").tailwind(link_style)
         ui.link(f"단백질 변환", f"/toolbox/trans_dna").tailwind(link_style)
         ui.separator()
-        ui.label("Web apps").tailwind(title_style)
-        ui.link("Analog clock", "/clock").tailwind(link_style)       
+        with ui.row():
+            ui.icon("extension", color="").classes("text-xl")
+            ui.label("Web apps").tailwind(title_style)
+        ui.link("Analog clock", "/clock").tailwind(link_style)
         ui.link("LinePlot", "/plot").tailwind(link_style)

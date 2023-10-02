@@ -19,19 +19,21 @@ from .compute import (
 )
 
 # tailwind style
-title = Tailwind().font_weight('extrabold').text_color('blue-600')
-desc = Tailwind().font_weight('medium').text_color('gray-600').font_size('base')
-input = Tailwind().font_weight('bold').font_size('lg')
-output = Tailwind().font_weight('bold').font_size('lg')
+title = Tailwind().font_weight("extrabold").text_color("blue-600")
+desc = Tailwind().font_weight("normal").text_color("gray-600").font_size("base")
+input = Tailwind().font_weight("bold").text_color("gray-600").font_size("normal")
+output = Tailwind().font_weight("bold").font_size("lg")
+
 
 # validator fuction
-def is_valid_dna(sequence:str) -> bool:
+def is_valid_dna(sequence: str) -> bool:
     seq = sequence.upper()
     return len(seq) == (
         seq.count("T") + seq.count("C") + seq.count("A") + seq.count("G")
     )
 
-def is_valid_protein(sequence:str) -> bool:
+
+def is_valid_protein(sequence: str) -> bool:
     # 아미노산 코드와 검증에 사용할 문자열을 정의합니다.
     amino_acids = "ACDEFGHIKLMNPQRSTVWY"
     sequence = sequence.upper()  # 대소문자를 구분하지 않도록 대문자로 변환
@@ -44,22 +46,29 @@ def is_valid_protein(sequence:str) -> bool:
     # 모든 확인 사항을 통과하면 유효한 서열로 간주
     return True, "유효한 단백질 서열입니다."
 
+
 # Index view
 router = APIRouter(prefix="/toolbox")
+
+
 @router.page("/")
 def example_page():
     with theme.frame("Toolbox"):
         ui.image("/static/logo_biohacker.png").classes("h-48 w-48")
-        # ui.label("Still in progress").classes("text-h5")
-        ui.link(f"더하기", f"/toolbox/sum")
-        ui.link(f"곱하기", f"/toolbox/multi")
-        ui.link(f"버퍼 계산기", f"/toolbox/cal_buffer")
-        ui.link(f"버퍼 희석 계산기", f"/toolbox/cal_buffer_dilute")
-        ui.link(f"선형 유속 계산기", f"/toolbox/cal_linearflow")
-        ui.link(f"부피 유속 계산기", f"/toolbox/cal_flowrate")
-        ui.link(f"Residence time 계산기", f"/toolbox/cal_residence")
-        ui.link(f"단백질 농도 계산기", f"/toolbox/cal_protein_mol")
-        ui.link(f"단백질 변환", f"/toolbox/trans_dna")
+        with ui.expansion("Toolbox", icon="work").classes("w-96"):
+            with ui.grid(columns=2):
+                ui.link(f"더하기", f"/toolbox/sum").tailwind(input)
+                ui.link(f"곱하기", f"/toolbox/multi").tailwind(input)
+                ui.link(f"버퍼 계산기", f"/toolbox/cal_buffer").tailwind(input)
+                ui.link(f"버퍼 희석 계산기", f"/toolbox/cal_buffer_dilute").tailwind(input)
+                ui.link(f"선형 유속 계산기", f"/toolbox/cal_linearflow").tailwind(input)
+                ui.link(f"부피 유속 계산기", f"/toolbox/cal_flowrate").tailwind(input)
+                ui.link(f"Residence time 계산기", f"/toolbox/cal_residence").tailwind(
+                    input
+                )
+                ui.link(f"단백질 농도 계산기", f"/toolbox/cal_protein_mol").tailwind(input)
+                ui.link(f"단백질 변환", f"/toolbox/trans_dna").tailwind(input)
+
 
 # Detaill view
 @router.page("/sum", dark=False)
@@ -112,24 +121,30 @@ def cal_buffer() -> None:
         with ui.card().classes("w-96"):
             ui.label(f"버퍼 계산기").classes("text-h4")
             ui.label("원하는 농도의 용액을 만들기 위한 시약 양(g)").classes("text-grey-7")
-            ui.markdown("""
+            ui.markdown(
+                """
                         **Molar solution equation:**
 
                         desired molarity×formula weight×solution final volume(L)=grams needed
-                        """)
+                        """
+            )
             result = ui.label("필요한 시약(g): ").classes("text-h5 text-grey-8")
             volume = ui.number(
                 label="원하는 부피(L)",
                 value=1.0,
                 format="%.2f",
-                on_change=lambda e: result.set_text(f"{mw.value * molar.value / e.value} g"),
+                on_change=lambda e: result.set_text(
+                    f"{mw.value * molar.value / e.value} g"
+                ),
                 validation={"Input needs to bigger than 0": lambda value: value > 0},
             )
             molar = ui.number(
                 label="원하는 농도(M)",
                 value=1.0,
                 format="%.2f",
-                on_change=lambda e: result.set_text(f"{e.value * mw.value / volume.value} g"),
+                on_change=lambda e: result.set_text(
+                    f"{e.value * mw.value / volume.value} g"
+                ),
                 validation={"Input needs to bigger than 0": lambda value: value > 0},
             )
             mw = ui.number(
@@ -150,24 +165,30 @@ def cal_buffer_dilute() -> None:
         with ui.card().classes("w-96"):
             ui.label(f"버퍼 희석 계산기").classes("text-h4")
             ui.label("Stock 버퍼의 넣어줄 양(L)을 계산하기").classes("text-grey-7")
-            ui.markdown("""
+            ui.markdown(
+                """
                         **Equation:**
 
                         desired molarity(M)×solution final volume(L)/stock buffermolarity(M)=stock solution volume(L) needed
-                        """)
+                        """
+            )
             result = ui.label("필요한 Stock 버퍼의 양(L): ").classes("text-h5 text-grey-8")
             volume1 = ui.number(
                 label="원하는 부피(L)",
                 value=1.0,
                 format="%.2f",
-                on_change=lambda e: result.set_text(f"{e.value * molar1.value / molar2.value} L"),
+                on_change=lambda e: result.set_text(
+                    f"{e.value * molar1.value / molar2.value} L"
+                ),
                 validation={"Input needs to bigger than 0": lambda value: value > 0},
             )
             molar1 = ui.number(
                 label="원하는 농도(M)",
                 value=1.0,
                 format="%.2f",
-                on_change=lambda e: result.set_text(f"{e.value * volume1.value / molar2.value} L"),
+                on_change=lambda e: result.set_text(
+                    f"{e.value * volume1.value / molar2.value} L"
+                ),
                 validation={"Input needs to bigger than 0": lambda value: value > 0},
             )
             molar2 = ui.number(
@@ -181,32 +202,40 @@ def cal_buffer_dilute() -> None:
             )
         ui.link("뒤로가기", router.prefix).classes("text-sm text-grey-7")
 
+
 @router.page("/cal_protein_mol", dark=False)
 def cal_protein_mol() -> None:
     with theme.frame(f""):
         with ui.card().classes("w-96"):
             ui.label(f"단백질 몰농도 계산기").classes("text-h4")
             ui.label("단백질 농도를 몰 농도로 변환하기").classes("text-grey-7")
-            ui.markdown("""
+            ui.markdown(
+                """
                         **Equation:**
 
                         Molarity (M) = (Mass (g) / Molecular Weight (g/mol)) * 1000
-                        """)
+                        """
+            )
             result = ui.label("단백질의 농도(mM): ").classes("text-h5 text-grey-8")
             conc = ui.number(
                 label="단백질의 농도(mg/ml)",
                 value=1.0,
                 format="%.2f",
-                on_change=lambda e: result.set_text(f"{e.value/1000/(mw.value*1000)*1000} mM"),
+                on_change=lambda e: result.set_text(
+                    f"{e.value/1000/(mw.value*1000)*1000} mM"
+                ),
                 validation={"Input needs to bigger than 0": lambda value: value > 0},
             )
             mw = ui.number(
                 label="단백질의 분자량(kDa)",
                 value=150,
-                on_change=lambda e: result.set_text(f"{conc.value/1000/(e.value*1000)*1000} mM"),
+                on_change=lambda e: result.set_text(
+                    f"{conc.value/1000/(e.value*1000)*1000} mM"
+                ),
                 validation={"Input needs to bigger than 0": lambda value: value > 0},
             )
         ui.link("뒤로가기", router.prefix).classes("text-sm text-grey-7")
+
 
 @router.page("/cal_linearflow", dark=False)
 def cal_linearflow() -> None:
@@ -214,7 +243,8 @@ def cal_linearflow() -> None:
         with ui.card().classes("w-96"):
             ui.label(f"선형 유속(linear flow) 계산기").classes("text-h4")
             ui.label("컬럼에 지나가는 용매의 속도를 계산하기").classes("text-grey-7")
-            ui.markdown("""
+            ui.markdown(
+                """
                         **Equation:**
 
                         Volumetric flow rate (L/h) = (flow velocity (cm/h) * (column crossectional area (cm2) /1000).
@@ -222,29 +252,37 @@ def cal_linearflow() -> None:
                         ##### From mL/min to using a syringe
                         - 1 mL/min = approximately 30 drops/min on a HiTrap 1 mL column
                         - 5 mL/min = approximately 120 drops/min on a HiTrap 5 mL column
-                        """)
+                        """
+            )
             result = ui.label("선형 유속(cm/h): ").classes("text-h5 text-grey-8")
             flowrate = ui.number(
                 label="부피 유속(ml/min)",
                 value=1.0,
                 format="%.2f",
-                on_change=lambda e: result.set_text(f"{(e.value*60)/(math.pi*((diameter.value/2)**2))} cm/h"),
+                on_change=lambda e: result.set_text(
+                    f"{(e.value*60)/(math.pi*((diameter.value/2)**2))} cm/h"
+                ),
                 validation={"Input needs to bigger than 0": lambda value: value > 0},
             )
             diameter = ui.number(
                 label="컬럼의 지름(cm)",
                 value=1,
-                on_change=lambda e: result.set_text(f"{(flowrate.value*60)/(math.pi*((e.value/2)**2))} cm/h"),
+                on_change=lambda e: result.set_text(
+                    f"{(flowrate.value*60)/(math.pi*((e.value/2)**2))} cm/h"
+                ),
                 validation={"Input needs to bigger than 0": lambda value: value > 0},
             )
         ui.link("뒤로가기", router.prefix).classes("text-sm text-grey-7")
+
+
 @router.page("/cal_flowrate", dark=False)
 def cal_flowrate() -> None:
     with theme.frame(f""):
         with ui.card().classes("w-96"):
             ui.label(f"유속(flowrate) 계산기").classes("text-h4")
             ui.label("컬럼에 지나가는 용매의 속도를 계산하기").classes("text-grey-7")
-            ui.markdown("""
+            ui.markdown(
+                """
                         **Equation:**
 
                         Volumetric flow rate (L/h) = (flow velocity (cm/h) * (column crossectional area (cm2) /1000).
@@ -252,21 +290,27 @@ def cal_flowrate() -> None:
                         ##### From mL/min to using a syringe
                         - 1 mL/min = approximately 30 drops/min on a HiTrap 1 mL column
                         - 5 mL/min = approximately 120 drops/min on a HiTrap 5 mL column
-                        """)
+                        """
+            )
             result = ui.label("부피 유속(ml/min): ").classes("text-h5 text-grey-8")
             linearflow = ui.number(
                 label="선형 유속(cm/h)",
                 value=305,
-                on_change=lambda e: result.set_text(f"{e.value*(math.pi*(diameter.value/2)**2)/60} ml/min"),
+                on_change=lambda e: result.set_text(
+                    f"{e.value*(math.pi*(diameter.value/2)**2)/60} ml/min"
+                ),
                 validation={"Input needs to bigger than 0": lambda value: value > 0},
             )
             diameter = ui.number(
                 label="컬럼의 지름(cm)",
                 value=1,
-                on_change=lambda e: result.set_text(f"{linearflow.value*(math.pi*(e.value/2)**2)/60} ml/min"),
+                on_change=lambda e: result.set_text(
+                    f"{linearflow.value*(math.pi*(e.value/2)**2)/60} ml/min"
+                ),
                 validation={"Input needs to bigger than 0": lambda value: value > 0},
             )
         ui.link("뒤로가기", router.prefix).classes("text-sm text-grey-7")
+
 
 @router.page("/cal_residence", dark=False)
 def cal_residence() -> None:
@@ -284,7 +328,9 @@ def cal_residence() -> None:
                 label="선형 유속(cm/h)",
                 value=305.0,
                 format="%.2f",
-                on_change=lambda e: result.set_text(f"{bed_height.value/e.value*60} min"),
+                on_change=lambda e: result.set_text(
+                    f"{bed_height.value/e.value*60} min"
+                ),
                 validation={"Input needs to bigger than 0": lambda value: value > 0},
             )
             bed_height = ui.number(
@@ -294,6 +340,7 @@ def cal_residence() -> None:
                 validation={"Input needs to bigger than 0": lambda value: value > 0},
             )
         ui.link("뒤로가기", router.prefix).classes("text-sm text-grey-7")
+
 
 @router.page("/trans_dna", dark=False)
 def trans_dna() -> None:
@@ -313,7 +360,8 @@ def trans_dna() -> None:
             result = ui.label("").classes("text-sm")
         ui.link("뒤로가기", router.prefix).classes("text-sm text-grey-8")
 
-def calculate_tm(dna_sequence:str) -> str:
+
+def calculate_tm(dna_sequence: str) -> str:
     """
     Calculate the melting temperature (Tm) of a DNA sequence.
 
@@ -325,22 +373,26 @@ def calculate_tm(dna_sequence:str) -> str:
     """
 
     # Count the number of GC and AT base pairs
-    gc_count = dna_sequence.count('GC')
-    at_count = dna_sequence.count('AT')
+    gc_count = dna_sequence.count("GC")
+    at_count = dna_sequence.count("AT")
 
     # Calculate the Tm using the nearest-neighbor model
     tm = (gc_count * 4) + (at_count * 2)
 
     return tm
 
+
 from Bio.SeqUtils import MeltingTemp
+
 
 @router.page("/tm_dna", dark=False)
 def tm_dna() -> None:
     with theme.frame(f"DNA Tm calculator"):
         with ui.card().classes("w-96"):
             ui.label(f"DNA 서열의 Tm(녹는 점) 값 계산").classes("text-h4")
-            ui.label("간단한 Tm 값을 계산하는 방법으로 서열 내의 GC 및 AT 쌍의 수를 고려하여 Tm 값을 계산합니다.").classes("text-grey-7")
+            ui.label(
+                "간단한 Tm 값을 계산하는 방법으로 서열 내의 GC 및 AT 쌍의 수를 고려하여 Tm 값을 계산합니다."
+            ).classes("text-grey-7")
             ui.textarea(
                 label="DNA sequence",
                 placeholder="start typing",

@@ -1,8 +1,6 @@
 from nicegui import app, ui
 import api_router
-from pages import (
-    page_index, page_about,
-    page_clock, plot_graph)
+from pages import page_index, page_about, page_clock, plot_graph
 from toolbox import views as tool_view
 import theme
 
@@ -20,6 +18,7 @@ def index_page() -> None:
 def index_page() -> None:
     with theme.frame(""):
         page_about.content()
+
 
 @ui.page("/clock")
 def plot_page() -> None:
