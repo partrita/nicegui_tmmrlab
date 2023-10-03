@@ -75,7 +75,9 @@ def example_page():
 def cal_sum():
     with theme.frame(f"더하기"):
         with ui.card().classes("w-96"):
-            ui.label(f"더하기 계산기").classes("text-h4")
+            with ui.row():
+                ui.icon("calculate", color="").classes("text-h4")
+                ui.label(f"더하기 계산기").classes("text-h4")
             ui.label("숫자 더하기").classes("text-grey-7")
             result = ui.label("결과: ").classes("text-h5 text-grey-8")
             value1 = ui.number(
@@ -90,14 +92,20 @@ def cal_sum():
                 format="%.2f",
                 on_change=lambda e: result.set_text(f"{e.value + value1.value}"),
             )
-        ui.link("뒤로가기", router.prefix).classes("text-sm text-grey-7")
+        with ui.link(target=router.prefix).classes("row items-center font-bold").style(
+            "text-decoration: none"
+        ):
+            ui.icon("arrow_back").classes("")
+            ui.label("목록으로")
 
 
 @router.page("/multi", dark=False)
 def cal_multi() -> None:
     with theme.frame(f"곱하기 계산기"):
         with ui.card().classes("w-96"):
-            ui.label(f"곱하기 계산기").classes("text-h4")
+            with ui.row():
+                ui.icon("calculate", color="").classes("text-h4")
+                ui.label(f"곱하기 계산기").classes("text-h4")
             ui.label("숫자 2개 곱하기").classes("text-grey-7")
             result = ui.label("결과: ").classes("text-h5 text-grey-8")
             value1 = ui.number(
@@ -112,14 +120,20 @@ def cal_multi() -> None:
                 format="%.2f",
                 on_change=lambda e: result.set_text(f"{e.value * value1.value}"),
             )
-        ui.link("뒤로가기", router.prefix).classes("text-sm text-grey-7")
+        with ui.link(target=router.prefix).classes("row items-center font-bold").style(
+            "text-decoration: none"
+        ):
+            ui.icon("arrow_back").classes("")
+            ui.label("목록으로")
 
 
 @router.page("/cal_buffer", dark=False)
 def cal_buffer() -> None:
     with theme.frame(f"Buffer calculator"):
         with ui.card().classes("w-96"):
-            ui.label(f"버퍼 계산기").classes("text-h4")
+            with ui.row():
+                ui.icon("calculate", color="").classes("text-h4")
+                ui.label(f"버퍼 계산기").classes("text-h4")
             ui.label("원하는 농도의 용액을 만들기 위한 시약 양(g)").classes("text-grey-7")
             ui.markdown(
                 """
@@ -156,14 +170,20 @@ def cal_buffer() -> None:
                 ),
                 validation={"Input needs to bigger than 0": lambda value: value > 0},
             )
-        ui.link("뒤로가기", router.prefix).classes("text-sm text-grey-7")
+        with ui.link(target=router.prefix).classes("row items-center font-bold").style(
+            "text-decoration: none"
+        ):
+            ui.icon("arrow_back").classes("")
+            ui.label("목록으로")
 
 
 @router.page("/cal_buffer_dilute", dark=False)
 def cal_buffer_dilute() -> None:
     with theme.frame(f""):
         with ui.card().classes("w-96"):
-            ui.label(f"버퍼 희석 계산기").classes("text-h4")
+            with ui.row():
+                ui.icon("calculate", color="").classes("text-h4")
+                ui.label(f"버퍼 희석 계산기").classes("text-h4")
             ui.label("Stock 버퍼의 넣어줄 양(L)을 계산하기").classes("text-grey-7")
             ui.markdown(
                 """
@@ -200,14 +220,20 @@ def cal_buffer_dilute() -> None:
                 ),
                 validation={"Input needs to bigger than 0": lambda value: value > 0},
             )
-        ui.link("뒤로가기", router.prefix).classes("text-sm text-grey-7")
+        with ui.link(target=router.prefix).classes("row items-center font-bold").style(
+            "text-decoration: none"
+        ):
+            ui.icon("arrow_back").classes("")
+            ui.label("목록으로")
 
 
 @router.page("/cal_protein_mol", dark=False)
 def cal_protein_mol() -> None:
     with theme.frame(f""):
         with ui.card().classes("w-96"):
-            ui.label(f"단백질 몰농도 계산기").classes("text-h4")
+            with ui.row():
+                ui.icon("calculate", color="").classes("text-h4")
+                ui.label(f"단백질 몰농도 계산기").classes("text-h4")
             ui.label("단백질 농도를 몰 농도로 변환하기").classes("text-grey-7")
             ui.markdown(
                 """
@@ -234,14 +260,20 @@ def cal_protein_mol() -> None:
                 ),
                 validation={"Input needs to bigger than 0": lambda value: value > 0},
             )
-        ui.link("뒤로가기", router.prefix).classes("text-sm text-grey-7")
+        with ui.link(target=router.prefix).classes("row items-center font-bold").style(
+            "text-decoration: none"
+        ):
+            ui.icon("arrow_back").classes("")
+            ui.label("목록으로")
 
 
 @router.page("/cal_linearflow", dark=False)
 def cal_linearflow() -> None:
     with theme.frame(f""):
         with ui.card().classes("w-96"):
-            ui.label(f"선형 유속(linear flow) 계산기").classes("text-h4")
+            with ui.row():
+                ui.icon("calculate", color="").classes("text-h4")
+                ui.label(f"선형 유속(linear flow) 계산기").classes("text-h4")
             ui.label("컬럼에 지나가는 용매의 속도를 계산하기").classes("text-grey-7")
             ui.markdown(
                 """
@@ -272,14 +304,20 @@ def cal_linearflow() -> None:
                 ),
                 validation={"Input needs to bigger than 0": lambda value: value > 0},
             )
-        ui.link("뒤로가기", router.prefix).classes("text-sm text-grey-7")
+        with ui.link(target=router.prefix).classes("row items-center font-bold").style(
+            "text-decoration: none"
+        ):
+            ui.icon("arrow_back").classes("")
+            ui.label("목록으로")
 
 
 @router.page("/cal_flowrate", dark=False)
 def cal_flowrate() -> None:
     with theme.frame(f""):
         with ui.card().classes("w-96"):
-            ui.label(f"유속(flowrate) 계산기").classes("text-h4")
+            with ui.row():
+                ui.icon("calculate", color="").classes("text-h4")
+                ui.label(f"유속(flowrate) 계산기").classes("text-h4")
             ui.label("컬럼에 지나가는 용매의 속도를 계산하기").classes("text-grey-7")
             ui.markdown(
                 """
@@ -309,14 +347,20 @@ def cal_flowrate() -> None:
                 ),
                 validation={"Input needs to bigger than 0": lambda value: value > 0},
             )
-        ui.link("뒤로가기", router.prefix).classes("text-sm text-grey-7")
+        with ui.link(target=router.prefix).classes("row items-center font-bold").style(
+            "text-decoration: none"
+        ):
+            ui.icon("arrow_back").classes("")
+            ui.label("목록으로")
 
 
 @router.page("/cal_residence", dark=False)
 def cal_residence() -> None:
     with theme.frame(f""):
         with ui.card().classes("w-96"):
-            ui.label(f"Residence time 계산기").classes("text-h4")
+            with ui.row():
+                ui.icon("calculate", color="").classes("text-h4")
+                ui.label(f"Residence time 계산기").classes("text-h4")
             ui.label("컬럼에 용매가 머무르는 시간을 계산하기").classes("text-grey-7")
             # ui.markdown("""
             #             **Equation:**
@@ -339,14 +383,20 @@ def cal_residence() -> None:
                 on_change=lambda e: result.set_text(f"{e.value/flowrate.value*60} min"),
                 validation={"Input needs to bigger than 0": lambda value: value > 0},
             )
-        ui.link("뒤로가기", router.prefix).classes("text-sm text-grey-7")
+        with ui.link(target=router.prefix).classes("row items-center font-bold").style(
+            "text-decoration: none"
+        ):
+            ui.icon("arrow_back").classes("")
+            ui.label("목록으로")
 
 
 @router.page("/trans_dna", dark=False)
 def trans_dna() -> None:
     with theme.frame(f"DNA translator"):
         with ui.card().classes("w-96"):
-            ui.label(f"DNA 서열 번역").classes("text-h4")
+            with ui.row():
+                ui.icon("calculate", color="").classes("text-h4")
+                ui.label(f"DNA 서열 번역").classes("text-h4")
             ui.label("DNA 서열을 단백질 서열로 변환하기, 종결코돈은 '*'로 표기").classes("text-grey-7")
             ui.textarea(
                 label="DNA sequence",
@@ -358,7 +408,11 @@ def trans_dna() -> None:
             ).classes("w-80")
             ui.label("단백질 서열:").classes("text-grey-7")
             result = ui.label("").classes("text-sm")
-        ui.link("뒤로가기", router.prefix).classes("text-sm text-grey-8")
+        with ui.link(target=router.prefix).classes("row items-center font-bold").style(
+            "text-decoration: none"
+        ):
+            ui.icon("arrow_back").classes("")
+            ui.label("목록으로")
 
 
 def calculate_tm(dna_sequence: str) -> str:
@@ -389,7 +443,9 @@ from Bio.SeqUtils import MeltingTemp
 def tm_dna() -> None:
     with theme.frame(f"DNA Tm calculator"):
         with ui.card().classes("w-96"):
-            ui.label(f"DNA 서열의 Tm(녹는 점) 값 계산").classes("text-h4")
+            with ui.row():
+                ui.icon("calculate", color="").classes("text-h4")
+                ui.label(f"DNA 서열의 Tm(녹는 점) 값 계산").classes("text-h4")
             ui.label(
                 "간단한 Tm 값을 계산하는 방법으로 서열 내의 GC 및 AT 쌍의 수를 고려하여 Tm 값을 계산합니다."
             ).classes("text-grey-7")
@@ -403,4 +459,8 @@ def tm_dna() -> None:
             ).classes("w-80")
             ui.label("The melting temperature(°C):").classes("text-grey-7")
             result = ui.label("").classes("text-sm")
-        ui.link("뒤로가기", router.prefix).classes("text-sm text-grey-8")
+        with ui.link(target=router.prefix).classes("row items-center font-bold").style(
+            "text-decoration: none"
+        ):
+            ui.icon("arrow_back").classes("")
+            ui.label("목록으로")

@@ -3,6 +3,12 @@ from random import randint
 
 
 def content() -> None:
+    with ui.link(target="").classes("row items-center font-bold").style(
+        "text-decoration: none"
+    ):
+        ui.icon("functions").classes("")
+        ui.label("Line graph plotting app")
+
     chart = ui.chart({"title": False, "series": [{"data": [1, 2]}]}).classes(
         "h-50 w-50"
     )

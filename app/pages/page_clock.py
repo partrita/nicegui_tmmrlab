@@ -42,5 +42,10 @@ def build_svg() -> str:
 
 
 def content() -> None:
+    with ui.link(target="").classes("row items-center font-bold").style(
+        "text-decoration: none"
+    ):
+        ui.icon("functions").classes("mr-2")
+        ui.label("SVG clock app")
     clock = ui.html().classes("w-full")
     ui.timer(1, lambda: clock.set_content(build_svg()))
