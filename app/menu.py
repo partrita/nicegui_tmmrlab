@@ -5,7 +5,7 @@ link_style = Tailwind().text_color("grey-8").text_align("left")
 
 
 def left_menu() -> None:
-    with ui.column().classes(""):
+    with ui.column().classes():
         with ui.row():
             ui.icon("menu_book", color="").classes("text-xl")
             ui.label("Side menu").tailwind(title_style)
@@ -37,3 +37,4 @@ def left_menu() -> None:
         ui.link("Kanban board", "/cards").tailwind(link_style)
         ui.link("Table and tab", "/table").tailwind(link_style)
         ui.link("Slots", "/slots").tailwind(link_style)
+        ui.link("Chat", "/chat").tailwind(link_style)

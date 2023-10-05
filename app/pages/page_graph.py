@@ -9,7 +9,7 @@ def content() -> None:
         ui.icon("functions").classes("")
         ui.label("Line graph plotting app")
 
-    chart = ui.chart({"title": False, "series": [{"data": [1, 2]}]}).classes(
+    chart = ui.chart({"title": False, "series": [{"data": [randint(0, 100)]}]}).classes(
         "h-50 w-50"
     )
 
