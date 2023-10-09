@@ -408,7 +408,7 @@ def trans_dna() -> None:
             ).classes("w-80")
             ui.label("단백질 서열:").classes("text-grey-7")
             result = ui.label("").classes("text-sm")
-        with ui.link(target=router.prefix).classes("row items-center font-bold").style(
+        with ui.link(target=router.prefix).classes("row items -center font-bold").style(
             "text-decoration: none"
         ):
             ui.icon("arrow_back").classes("")
