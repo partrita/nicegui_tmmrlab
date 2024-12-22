@@ -17,6 +17,7 @@ from .compute import (
     dna_oligo_analysis,
     dna_translate,
 )
+from typing import Tuple
 
 # tailwind style
 title = Tailwind().font_weight("extrabold").text_color("blue-600")
@@ -33,7 +34,7 @@ def is_valid_dna(sequence: str) -> bool:
     )
 
 
-def is_valid_protein(sequence: str) -> bool:
+def is_valid_protein(sequence: str) -> Tuple[bool, str]:
     # 아미노산 코드와 검증에 사용할 문자열을 정의합니다.
     amino_acids = "ACDEFGHIKLMNPQRSTVWY"
     sequence = sequence.upper()  # 대소문자를 구분하지 않도록 대문자로 변환
@@ -52,7 +53,7 @@ router = APIRouter(prefix="/toolbox")
 
 
 @router.page("/")
-def example_page():
+def example_page() -> None:
     with theme.frame("Toolbox"):
         ui.image("/static/logo_biohacker.png").classes("h-48 w-48")
         with ui.expansion("Toolbox", icon="work").classes("w-96"):
@@ -72,7 +73,7 @@ def example_page():
 
 # Detaill view
 @router.page("/sum", dark=False)
-def cal_sum():
+def cal_sum() -> None:
     with theme.frame(f"더하기"):
         with ui.card().classes("w-96"):
             with ui.row():
@@ -415,7 +416,7 @@ def trans_dna() -> None:
             ui.label("목록으로")
 
 
-def calculate_tm(dna_sequence: str) -> str:
+def calculate_tm(dna_sequence: str) -> float:
     """
     Calculate the melting temperature (Tm) of a DNA sequence.
 

@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 from nicegui import ui
 from . import draganddrop as dnd
+from typing import Any
 
 
 @dataclass
@@ -9,11 +10,11 @@ class ToDo:
     title: str
 
 
-def handle_drop(todo: ToDo, location: str):
+def handle_drop(todo: ToDo, location: str) -> None:
     ui.notify(f'"{todo.title}" is now in {location}')
 
 
-def add(todo: str, column):
+def add(todo: str, column: Any) -> None:
     if todo != "":
         with column:
             dnd.card(ToDo(todo))

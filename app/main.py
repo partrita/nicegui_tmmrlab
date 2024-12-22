@@ -15,6 +15,7 @@ from pages import (
     page_trello_card,
     page_table_tab,
 )
+from typing import List, Tuple
 
 folder = Path(__file__).parent / "static"
 app.add_static_files("/static", folder)
@@ -28,13 +29,13 @@ def index_page() -> None:
 
 
 @ui.page("/about")
-def index_page() -> None:
+def about_page() -> None:
     with theme.frame(""):
         page_about.content()
 
 
 @ui.page("/clock")
-def plot_page() -> None:
+def clock_page() -> None:
     with theme.frame(""):
         page_clock.content()
 
@@ -46,38 +47,38 @@ def plot_page() -> None:
 
 
 @ui.page("/dataframe")
-def dataframe() -> None:
+def dataframe_page() -> None:
     with theme.frame(""):
         page_pandas.content()
 
 
 # TODO fix it
 @ui.page("/slideshow")
-def slideshow() -> None:
+def slideshow_page() -> None:
     with theme.frame(""):
         page_slideshow.content()
 
 
 @ui.page("/slots")
-def slots() -> None:
+def slots_page() -> None:
     with theme.frame(""):
         page_slots.content()
 
 
 @ui.page("/todos")
-def todos() -> None:
+def todos_page() -> None:
     with theme.frame(""):
         page_todolist.content()
 
 
 @ui.page("/cards")
-def cards() -> None:
+def cards_page() -> None:
     with theme.frame(""):
         page_trello_card.content()
 
 
 @ui.page("/table")
-def table() -> None:
+def table_page() -> None:
     with theme.frame(""):
         page_table_tab.content()
 
@@ -104,7 +105,7 @@ async def chat_messages(own_id: str) -> None:
 
 
 @ui.page("/chat")
-async def main(client: Client):
+async def main(client: Client) -> None:
     def send() -> None:
         stamp = datetime.utcnow().strftime("%X")
         messages.append((user_id, avatar, text.value, stamp))

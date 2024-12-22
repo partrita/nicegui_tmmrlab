@@ -5,10 +5,11 @@ from Bio.Seq import Seq
 
 # from Bio.Alphabet import IUPAC
 from Bio.SeqRecord import SeqRecord
-from Bio.SeqUtils import GC, MeltingTemp
+from Bio.SeqUtils import gc_fraction, MeltingTemp
+from typing import Dict, Generator, List, Tuple
 
 
-def convert_unit(value, unit):
+def convert_unit(value: float, unit: str) -> str:
     """
         The Vehicle object contains a lot of vehicles
 
@@ -30,7 +31,7 @@ def convert_unit(value, unit):
         return f"{value*1000000000:.3f} n{unit}"
 
 
-def broth_maker(broth_type, volume):
+def broth_maker(broth_type: int, volume: float) -> Dict[str, float]:
     """
     several broth type and just multiply volume
     """
@@ -61,7 +62,7 @@ def broth_maker(broth_type, volume):
     return my_dict
 
 
-def read_fasta(fp):
+def read_fasta(fp: str) -> Generator[Tuple[str, str], None, None]:
     name, seq = None, []
     for line in fp.split():
         # line = line.rstrip()
@@ -75,14 +76,14 @@ def read_fasta(fp):
         yield (name, "".join(seq))
 
 
-def multi_record(x):
+def multi_record(x: Generator[Tuple[str, str], None, None]) -> List[SeqRecord]:
     result = []
     for name, seq in x:
         result.append(SeqRecord(Seq(seq), id=name))
     return result
 
 
-def dna_alignment(target_seq, query_seq):
+def dna_alignment(target_seq: str, query_seq: str) -> Dict[str, str]:
     """
     Read template Fasta file: should be ATG to TAG
     """
@@ -151,7 +152,7 @@ def dna_alignment(target_seq, query_seq):
             return align_result
 
 
-def dna_oligo_analysis(target_dna):
+def dna_oligo_analysis(target_dna: str) -> Dict[str, str]:
     """
     return should be dict type, GC_contents, Tm_value, Reverse compliment
     """
@@ -163,7 +164,7 @@ def dna_oligo_analysis(target_dna):
         "GC_contents": 0,
     }
     dna = Seq(target_dna)  # set biopython seq type
-    result["GC_contents"] = "{:.2f} %".format(GC(dna))
+    result["GC_contents"] = "{:.2f} %".format(gc_fraction(dna))
     result["Tm_value"] = MeltingTemp.Tm_Wallace(dna)
     result["Complement_seqence"] = str(dna.complement())
     result["Reverse_complement_seqence"] = str(dna.reverse_complement())
@@ -172,7 +173,7 @@ def dna_oligo_analysis(target_dna):
     return result
 
 
-def dna_translate(target_dna):
+def dna_translate(target_dna: str) -> Dict[str, str]:
     """
     return should be dict type
     >>> gene.translate(table="Bacterial", to_stop=True)
@@ -189,14 +190,14 @@ def dna_translate(target_dna):
     return result
 
 
-def cal_molar(MW, Molarunit, Volume, Volumeunit):
+def cal_molar(MW: float, Molarunit: float, Volume: float, Volumeunit: float) -> float:
     """
     not necessary function
     """
     return MW * Molarunit * Volume * Volumeunit
 
 
-def translate(seq):
+def translate(seq: str) -> str:
     table = {
         "ATA": "I",
         "ATC": "I",

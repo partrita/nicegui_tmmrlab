@@ -13,7 +13,7 @@ class TodoItem:
 @dataclass
 class ToDoList:
     title: str
-    on_change: Callable
+    on_change: Callable[[], None]
     items: List[TodoItem] = field(default_factory=list)
 
     def add(self, name: str, done: bool = False) -> None:
@@ -26,7 +26,7 @@ class ToDoList:
 
 
 @ui.refreshable
-def todo_ui():
+def todo_ui() -> None:
     if not todos.items:
         ui.label("List is empty.").classes("mx-auto")
         return

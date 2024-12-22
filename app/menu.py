@@ -3,7 +3,6 @@ from nicegui import ui, Tailwind
 title_style = Tailwind().text_color("black-600").font_weight("bold")
 link_style = Tailwind().text_color("grey-8").text_align("left")
 
-
 def left_menu() -> None:
     with ui.column().classes():
         with ui.row():

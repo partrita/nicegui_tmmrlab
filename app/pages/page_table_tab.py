@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 import time
-
+from typing import List, Dict, Any
 from nicegui import ui
 
-columns = [
+columns: List[Dict[str, Any]] = [
     {"name": "name", "label": "Name", "field": "name", "required": True},
     {"name": "age", "label": "Age", "field": "age", "sortable": True},
 ]
-rows = [
+rows: List[Dict[str, Any]] = [
     {"id": 0, "name": "Alice", "age": 18},
     {"id": 1, "name": "Bob", "age": 21},
     {"id": 2, "name": "Lionel", "age": 19},

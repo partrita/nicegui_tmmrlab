@@ -1,7 +1,6 @@
 from nicegui import ui
 from datetime import datetime
 
-
 def content() -> None:
     ui.image("/static/home_image.jpg").classes("h-128 max-h-full w-screen")
     ui.label("Work in progress").classes("text-h2 font-bold")

@@ -1,24 +1,21 @@
 from contextlib import contextmanager
+from typing import Generator
 
 from menu import left_menu
-
 from nicegui import ui
 
-
 @contextmanager
-def frame(navtitle: str):
+def frame(navtitle: str) -> Generator[None, None, None]:
     """Custom page frame to share the same styling and behavior across all pages"""
     ui.colors(
         primary="#035173",
         secondary="#667082",
         accent="#b163bf",
         dark="#232b34",
-        #   'dark-page'='#232b34',
         positive="#44c964",
         negative="#d63a3a",
         info="#1890b5",
         warning="#e8c054",
-        #   background='#f5f5f2',
     )
     with ui.header(elevated=True).classes(
         replace="p-3 justify-between text-white row items-center"

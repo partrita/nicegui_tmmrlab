@@ -14,7 +14,7 @@ df = pd.DataFrame(
 )
 
 
-def update(*, df: pd.DataFrame, r: int, c: int, value):
+def update(*, df: pd.DataFrame, r: int, c: int, value: any) -> None:
     df.iat[r, c] = value
     ui.notify(f"Set ({r}, {c}) to {value}")
 

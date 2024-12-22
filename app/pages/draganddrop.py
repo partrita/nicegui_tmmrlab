@@ -37,7 +37,8 @@ class column(ui.column):
         dragged.parent_slot.parent.remove(dragged)
         with self:
             card(dragged.item)
-        self.on_drop(dragged.item, self.name)
+        if self.on_drop:
+            self.on_drop(dragged.item, self.name)
         dragged = None
 
 

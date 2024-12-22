@@ -21,8 +21,8 @@ def heavy_computation(q: Queue) -> str:
 
 
 @ui.page("/")
-def main_page():
-    async def start_computation():
+def main_page() -> None:
+    async def start_computation() -> None:
         progressbar.visible = True
         loop = asyncio.get_running_loop()
         result = await loop.run_in_executor(pool, heavy_computation, queue)

@@ -1,7 +1,6 @@
 from nicegui import ui
 from random import randint
 
-
 def content() -> None:
     with ui.link(target="").classes("row items-center font-bold").style(
         "text-decoration: none"
@@ -13,11 +12,11 @@ def content() -> None:
         "h-50 w-50"
     )
 
-    def add():
+    def add() -> None:
         chart.options["series"][0]["data"].append(randint(0, 100))
         chart.update()
 
-    def clear():
+    def clear() -> None:
         chart.options["series"][0]["data"].clear()
         ui.update(chart)
 
