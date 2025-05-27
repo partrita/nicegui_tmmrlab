@@ -15,7 +15,7 @@ def section_heading(subtitle: str, title: str) -> None:
     ui.markdown(title).classes("text-3xl md:text-5xl font-medium mt-[-12px]")
 
 
-def heading(title: str) -> ui.label:
+def heading(title: str) -> ui.markdown: # Corrected return type from ui.label to ui.markdown
     return ui.markdown(title).classes("text-2xl md:text-3xl xl:text-4xl font-medium")
 
 
@@ -28,14 +28,30 @@ def subtitle(content: str) -> ui.markdown:
 
 
 def example_link(title: str, description: str) -> None:
-    name = title.lower().replace(" ", "_")
-    directory = Path(__file__).parent.parent / "examples" / name
-    content = [
+    name: str = title.lower().replace(" ", "_")
+    # Assuming 'examples' directory is at the project root, relative to 'app' directory where style.py might be.
+    # app_dir = Path(__file__).parent
+    # project_root = app_dir.parent
+    # directory: Path = project_root / "examples" / name
+    # Simpler:
+    directory: Path = Path(__file__).parent.parent / "examples" / name
+
+    # Filter out common non-example files/folders
+    content: List[Path] = [
         p
         for p in directory.glob("*")
-        if p.name != "__pycache__" and not p.name.startswith(".")
+        if p.name != "__pycache__" and not p.name.startswith(".") and p.name != "README.md" # Added README.md
     ]
-    filename = "main.py" if len(content) == 1 else ""
+    # Determine the main file to link to, assuming 'main.py' or the only file present.
+    # If multiple relevant files exist, this logic might need adjustment or link to the directory.
+    filename: str
+    if len(content) == 1:
+        filename = content[0].name # Use the name of the single file
+    elif (directory / "main.py").exists(): # Check if main.py exists among example files
+        filename = "main.py"
+    else: # Default to empty if no single file and no main.py, linking to the directory
+        filename = ""
+
     with ui.link(
         target=f"https://github.com/zauberzeug/nicegui/tree/main/examples/{name}/{filename}"
     ).classes("bg-[#5898d420] p-4 self-stretch rounded flex flex-col gap-2").style(

@@ -1,12 +1,13 @@
 from nicegui import ui
 from datetime import datetime
+from nicegui.elements.html import Html # For type hinting clock
 
 def build_svg() -> str:
     """Returns an SVG showing the current time.
 
     Original was borrowed from https://de.m.wikipedia.org/wiki/Datei:Station_Clock.svg.
     """
-    now = datetime.now()
+    now: datetime = datetime.now() # Typed now
     return f"""
             <svg width="800" height="800" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
                 <circle cx="400" cy="400" r="400" fill="#fff"/>
@@ -40,10 +41,10 @@ def build_svg() -> str:
         """
 
 def content() -> None:
-    with ui.link(target="").classes("row items-center font-bold").style(
+    with ui.link(target="").classes("row items-center font-bold").style( # Target is empty, usually a URL or an anchor
         "text-decoration: none"
     ):
         ui.icon("functions").classes("mr-2")
         ui.label("SVG clock app")
-    clock = ui.html().classes("w-full")
+    clock: Html = ui.html().classes("w-full") # Typed clock
     ui.timer(1, lambda: clock.set_content(build_svg()))

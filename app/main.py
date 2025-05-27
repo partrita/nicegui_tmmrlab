@@ -15,7 +15,10 @@ from pages import (
     page_trello_card,
     page_table_tab,
 )
-from typing import List, Tuple
+from typing import List, Tuple # Already here, but fine
+from datetime import datetime # Moved up
+from uuid import uuid4 # Moved up
+from nicegui import Client # Moved up, ui is already imported at the top
 
 folder = Path(__file__).parent / "static"
 app.add_static_files("/static", folder)
@@ -85,20 +88,15 @@ def table_page() -> None:
 
 # Chat app
 
-#!/usr/bin/env python3
-from datetime import datetime
-from typing import List, Tuple
-from uuid import uuid4
-
-from nicegui import Client, ui
-
 messages: List[Tuple[str, str, str, str]] = []
 
 
 @ui.refreshable
 async def chat_messages(own_id: str) -> None:
-    for user_id, avatar, text, stamp in messages:
-        ui.chat_message(text=text, stamp=stamp, avatar=avatar, sent=own_id == user_id)
+    # Ensure own_id is treated as a string, though it's already typed.
+    # The loop variables will infer their types from `messages`.
+    for msg_user_id, msg_avatar, msg_text, msg_stamp in messages:
+        ui.chat_message(text=msg_text, stamp=msg_stamp, avatar=msg_avatar, sent=own_id == msg_user_id)
     await ui.run_javascript(
         "window.scrollTo(0, document.body.scrollHeight)", respond=False
     )
@@ -107,15 +105,17 @@ async def chat_messages(own_id: str) -> None:
 @ui.page("/chat")
 async def main(client: Client) -> None:
     def send() -> None:
-        stamp = datetime.utcnow().strftime("%X")
-        messages.append((user_id, avatar, text.value, stamp))
+        stamp: str = datetime.utcnow().strftime("%X")
+        # Ensure all components of the tuple are strings.
+        # text.value is likely already a string from the input field.
+        messages.append((str(user_id), str(avatar), str(text.value), stamp))
         text.value = ""
         chat_messages.refresh()
 
-    user_id = str(uuid4())
-    avatar = f"https://robohash.org/{user_id}?bgset=bg2"
+    user_id: str = str(uuid4())
+    avatar: str = f"https://robohash.org/{user_id}?bgset=bg2"
 
-    anchor_style = r"a:link, a:visited {color: inherit !important; text-decoration: none; font-weight: 500}"
+    anchor_style: str = r"a:link, a:visited {color: inherit !important; text-decoration: none; font-weight: 500}"
     ui.add_head_html(f"<style>{anchor_style}</style>")
     with ui.footer().classes("bg-white"), ui.column().classes(
         "w-full max-w-3xl mx-auto my-6"

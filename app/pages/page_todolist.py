@@ -2,6 +2,7 @@
 from dataclasses import dataclass, field
 from typing import Callable, List
 from nicegui import ui
+from nicegui.elements.input import Input # For type hinting add_input
 
 
 @dataclass
@@ -43,11 +44,11 @@ def todo_ui() -> None:
             )
             ui.input(value=item.name).classes("flex-grow").bind_value(item, "name")
             ui.button(
-                on_click=lambda item=item: todos.remove(item), icon="delete"
+                on_click=lambda item_to_remove=item: todos.remove(item_to_remove), icon="delete" # Renamed lambda param
             ).props("flat fab-mini color=grey")
 
 
-todos = ToDoList("My Weekend", on_change=todo_ui.refresh)
+todos: ToDoList = ToDoList("My Weekend", on_change=todo_ui.refresh) # Typed global todos
 todos.add("Order pizza", done=True)
 todos.add("New NiceGUI Release")
 todos.add("Clean the house")
@@ -58,7 +59,7 @@ def content() -> None:
     with ui.card().classes("w-80 items-stretch"):
         ui.label().bind_text_from(todos, "title").classes("text-semibold text-2xl")
         todo_ui()
-        add_input = ui.input("New item").classes("mx-12")
+        add_input: Input = ui.input("New item").classes("mx-12") # Typed add_input
         add_input.on(
             "keydown.enter",
             lambda: (todos.add(add_input.value), add_input.set_value("")),

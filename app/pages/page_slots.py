@@ -1,19 +1,27 @@
 #!/usr/bin/env python3
 from nicegui import ui
+from nicegui.elements.tree import Tree # For type hinting tree
+from nicegui.events import ValueChangeEventArguments # For type hinting lambda event
+from typing import List, Dict, Any # For tree_data structure
 
+# Define a more specific type for tree nodes if desired, for now using Dict[str, Any]
+TreeNode = Dict[str, Any]
+TreeData = List[TreeNode]
 
 def content() -> None:
-    tree = ui.tree(
-        [
-            {"id": "numbers", "icon": "tag", "children": [{"id": "1"}, {"id": "2"}]},
-            {
-                "id": "letters",
-                "icon": "text_fields",
-                "children": [{"id": "A"}, {"id": "B"}],
-            },
-        ],
+    tree_data: TreeData = [
+        {"id": "numbers", "icon": "tag", "children": [{"id": "1"}, {"id": "2"}]},
+        {
+            "id": "letters",
+            "icon": "text_fields",
+            "children": [{"id": "A"}, {"id": "B"}],
+        },
+    ]
+    tree: Tree = ui.tree( # Typed tree
+        tree_data,
         label_key="id",
-        on_select=lambda e: ui.notify(e.value),
+        # e is implicitly ValueChangeEventArguments; e.value is Any (typically the 'id' of the node)
+        on_select=lambda e: ui.notify(e.value), 
     )
 
     tree.add_slot(
