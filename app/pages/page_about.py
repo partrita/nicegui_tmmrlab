@@ -1,5 +1,6 @@
 from nicegui import ui
 
+
 def content() -> None:
     ui.image("/static/logo_biohacker.png").classes("h-48 w-48")
     ui.markdown(

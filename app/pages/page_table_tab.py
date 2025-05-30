@@ -23,9 +23,12 @@ def content() -> None:
         title="My Team", columns=columns, rows=rows, selection="multiple", pagination=10
     ).classes("w-96") as table:
         with table.add_slot("top-right"):
-            with ui.input(placeholder="Search").props("type=search").bind_value(
-                table, "filter"
-            ).add_slot("append"):
+            with (
+                ui.input(placeholder="Search")
+                .props("type=search")
+                .bind_value(table, "filter")
+                .add_slot("append")
+            ):
                 ui.icon("search")
         with table.add_slot("bottom-row"):
             with table.row():

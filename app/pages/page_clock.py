@@ -1,6 +1,7 @@
 from nicegui import ui
 from datetime import datetime
 
+
 def build_svg() -> str:
     """Returns an SVG showing the current time.
 
@@ -39,9 +40,12 @@ def build_svg() -> str:
             </svg>
         """
 
+
 def content() -> None:
-    with ui.link(target="").classes("row items-center font-bold").style(
-        "text-decoration: none"
+    with (
+        ui.link(target="")
+        .classes("row items-center font-bold")
+        .style("text-decoration: none")
     ):
         ui.icon("functions").classes("mr-2")
         ui.label("SVG clock app")

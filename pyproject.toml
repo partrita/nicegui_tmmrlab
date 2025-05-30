@@ -5,7 +5,29 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "biopython>=1.84",
-    "nicegui>=2.8.1",
-    "pandas>=2.2.3",
+    "biopython>=1.85",
+    "nicegui>=2.8.0",
+    "pandas>=2.2.0",
 ]
+
+[project.group.dev.dependencies]
+ruff = ">=0.5.0"
+
+[tool.ruff]
+# Python version to target.
+target-version = "py311"
+
+# Line length
+line-length = 88
+
+# Enable Pyflakes and pycodestyle rules by default.
+# Consider adding more rule sets like isort, flake8-bugbear, etc. later if needed.
+select = ["E", "F"]
+
+[tool.ruff.lint]
+# Allow unused variables in __init__.py files, as they are often used for imports.
+exclude = ["__init__.py"]
+
+[tool.ruff.format]
+# Like Black, use double quotes for strings.
+quote-style = "double"

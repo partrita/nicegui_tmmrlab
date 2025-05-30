@@ -24,11 +24,11 @@ def convert_unit(value: float, unit: str) -> str:
     if value > 0.001:
         return f"{value:.3f} {unit}"
     elif value <= 0.001 and value > 0.000001:
-        return f"{value*1000:.3f} m{unit}"
+        return f"{value * 1000:.3f} m{unit}"
     elif value <= 0.000001 and value > 0.000000001:
-        return f"{value*1000000:.3f} u{unit}"
+        return f"{value * 1000000:.3f} u{unit}"
     else:
-        return f"{value*1000000000:.3f} n{unit}"
+        return f"{value * 1000000000:.3f} n{unit}"
 
 
 def broth_maker(broth_type: int, volume: float) -> Dict[str, float]:
@@ -107,10 +107,10 @@ def dna_alignment(target_seq: str, query_seq: str) -> Dict[str, str]:
             -2,
             -2,
         )
-        align_result[
-            seq_record.id + ": DNA alignment"
-        ] = PairwiseAligner.format_alignment(
-            *alignments[0],
+        align_result[seq_record.id + ": DNA alignment"] = (
+            PairwiseAligner.format_alignment(
+                *alignments[0],
+            )
         )
         rev_sequence = seq_record.reverse_complement()
         rev_alignments = PairwiseAligner.align.localms(
@@ -121,9 +121,9 @@ def dna_alignment(target_seq: str, query_seq: str) -> Dict[str, str]:
             -2,
             -2,
         )
-        align_result[
-            seq_record.id + ": DNA alignment_rev"
-        ] = PairwiseAligner.format_alignment(*rev_alignments[0])
+        align_result[seq_record.id + ": DNA alignment_rev"] = (
+            PairwiseAligner.format_alignment(*rev_alignments[0])
+        )
         # protein alginments
         forward_1 = seq_record.seq[0::].translate()
         forward_2 = seq_record.seq[1::].translate()
@@ -144,9 +144,9 @@ def dna_alignment(target_seq: str, query_seq: str) -> Dict[str, str]:
                     -2,
                     -2,
                 )
-                align_result[
-                    seq_record.id + ": Protein align_" + str(num + 1)
-                ] = PairwiseAligner.format_alignment(*alignments[0])
+                align_result[seq_record.id + ": Protein align_" + str(num + 1)] = (
+                    PairwiseAligner.format_alignment(*alignments[0])
+                )
             return align_result
         except:
             return align_result

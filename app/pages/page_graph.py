@@ -1,9 +1,12 @@
 from nicegui import ui
 from random import randint
 
+
 def content() -> None:
-    with ui.link(target="").classes("row items-center font-bold").style(
-        "text-decoration: none"
+    with (
+        ui.link(target="")
+        .classes("row items-center font-bold")
+        .style("text-decoration: none")
     ):
         ui.icon("functions").classes("")
         ui.label("Line graph plotting app")

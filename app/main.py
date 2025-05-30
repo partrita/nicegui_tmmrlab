@@ -87,7 +87,6 @@ def table_page() -> None:
 
 #!/usr/bin/env python3
 from datetime import datetime
-from typing import List, Tuple
 from uuid import uuid4
 
 from nicegui import Client, ui
@@ -117,8 +116,9 @@ async def main(client: Client) -> None:
 
     anchor_style = r"a:link, a:visited {color: inherit !important; text-decoration: none; font-weight: 500}"
     ui.add_head_html(f"<style>{anchor_style}</style>")
-    with ui.footer().classes("bg-white"), ui.column().classes(
-        "w-full max-w-3xl mx-auto my-6"
+    with (
+        ui.footer().classes("bg-white"),
+        ui.column().classes("w-full max-w-3xl mx-auto my-6"),
     ):
         with ui.row().classes("w-full no-wrap items-center"):
             with ui.avatar().on("click", lambda: ui.open(main)):
@@ -133,7 +133,9 @@ async def main(client: Client) -> None:
             "text-xs self-end mr-8 m-[-1em] text-primary"
         )
 
-    await client.connected()  # chat_messages(...) uses run_javascript which is only possible after connecting
+    await (
+        client.connected()
+    )  # chat_messages(...) uses run_javascript which is only possible after connecting
     with ui.column().classes("w-full max-w-2xl mx-auto items-stretch"):
         await chat_messages(user_id)
 

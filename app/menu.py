@@ -3,6 +3,7 @@ from nicegui import ui, Tailwind
 title_style = Tailwind().text_color("black-600").font_weight("bold")
 link_style = Tailwind().text_color("grey-8").text_align("left")
 
+
 def left_menu() -> None:
     with ui.column().classes():
         with ui.row():
@@ -15,15 +16,17 @@ def left_menu() -> None:
         with ui.row():
             ui.icon("handyman", color="").classes("text-xl")
             ui.label("Toolbox").tailwind(title_style)
-        ui.link(f"더하기", f"/toolbox/sum").tailwind(link_style)
-        ui.link(f"곱하기", f"/toolbox/multi").tailwind(link_style)
-        ui.link(f"버퍼 계산기", f"/toolbox/cal_buffer").tailwind(link_style)
-        ui.link(f"버퍼 희석 계산기", f"/toolbox/cal_buffer_dilute").tailwind(link_style)
-        ui.link(f"선형 유속 계산기", f"/toolbox/cal_linearflow").tailwind(link_style)
-        ui.link(f"부피 유속 계산기", f"/toolbox/cal_flowrate").tailwind(link_style)
-        ui.link(f"Residence time 계산기", f"/toolbox/cal_residence").tailwind(link_style)
-        ui.link(f"단백질 농도 계산기", f"/toolbox/cal_protein_mol").tailwind(link_style)
-        ui.link(f"단백질 변환", f"/toolbox/trans_dna").tailwind(link_style)
+        ui.link("더하기", "/toolbox/sum").tailwind(link_style)
+        ui.link("곱하기", "/toolbox/multi").tailwind(link_style)
+        ui.link("버퍼 계산기", "/toolbox/cal_buffer").tailwind(link_style)
+        ui.link("버퍼 희석 계산기", "/toolbox/cal_buffer_dilute").tailwind(link_style)
+        ui.link("선형 유속 계산기", "/toolbox/cal_linearflow").tailwind(link_style)
+        ui.link("부피 유속 계산기", "/toolbox/cal_flowrate").tailwind(link_style)
+        ui.link("Residence time 계산기", "/toolbox/cal_residence").tailwind(
+            link_style
+        )
+        ui.link("단백질 농도 계산기", "/toolbox/cal_protein_mol").tailwind(link_style)
+        ui.link("단백질 변환", "/toolbox/trans_dna").tailwind(link_style)
         ui.separator()
         with ui.row():
             ui.icon("extension", color="").classes("text-xl")

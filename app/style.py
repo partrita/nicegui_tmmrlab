@@ -36,10 +36,12 @@ def example_link(title: str, description: str) -> None:
         if p.name != "__pycache__" and not p.name.startswith(".")
     ]
     filename = "main.py" if len(content) == 1 else ""
-    with ui.link(
-        target=f"https://github.com/zauberzeug/nicegui/tree/main/examples/{name}/{filename}"
-    ).classes("bg-[#5898d420] p-4 self-stretch rounded flex flex-col gap-2").style(
-        "box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1)"
+    with (
+        ui.link(
+            target=f"https://github.com/zauberzeug/nicegui/tree/main/examples/{name}/{filename}"
+        )
+        .classes("bg-[#5898d420] p-4 self-stretch rounded flex flex-col gap-2")
+        .style("box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1)")
     ):
         ui.label(title).classes(replace="font-bold")
         ui.markdown(description).classes(replace="bold-links arrow-links")

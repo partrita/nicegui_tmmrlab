@@ -4,6 +4,7 @@ from typing import Generator
 from menu import left_menu
 from nicegui import ui
 
+
 @contextmanager
 def frame(navtitle: str) -> Generator[None, None, None]:
     """Custom page frame to share the same styling and behavior across all pages"""
