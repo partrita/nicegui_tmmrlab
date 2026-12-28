@@ -47,11 +47,12 @@ def todo_ui() -> None:
             ).props("flat fab-mini color=grey")
 
 
-todos = ToDoList("My Weekend", on_change=todo_ui.refresh)
+todos = ToDoList("My Weekend", on_change=lambda: None)
 todos.add("Order pizza", done=True)
 todos.add("New NiceGUI Release")
 todos.add("Clean the house")
 todos.add("Call mom")
+todos.on_change = todo_ui.refresh
 
 
 def content() -> None:

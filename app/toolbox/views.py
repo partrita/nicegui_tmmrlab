@@ -7,7 +7,7 @@
 # 샘플의 분자량 계산: 분리 기술에 따라 샘플의 분자량을 계산합니다. 이는 단백질의 순도와 활성을 평가하는 데 도움이 됩니다.
 # 참고: https://www.sigmaaldrich.com/KR/ko/support/calculators-and-apps
 
-from nicegui import APIRouter, ui, Tailwind
+from nicegui import APIRouter, ui
 
 import theme
 import math
@@ -20,10 +20,10 @@ from .compute import (
 from typing import Tuple
 
 # tailwind style
-title = Tailwind().font_weight("extrabold").text_color("blue-600")
-desc = Tailwind().font_weight("normal").text_color("gray-600").font_size("base")
-input = Tailwind().font_weight("bold").text_color("gray-600").font_size("normal")
-output = Tailwind().font_weight("bold").font_size("lg")
+title = "font-extrabold text-blue-600"
+desc = "font-normal text-gray-600 text-base"
+input = "font-bold text-gray-600"
+output = "font-bold text-lg"
 
 
 # validator fuction
@@ -58,17 +58,15 @@ def example_page() -> None:
         ui.image("/static/logo_biohacker.png").classes("h-48 w-48")
         with ui.expansion("Toolbox", icon="work").classes("w-96"):
             with ui.grid(columns=2):
-                ui.link(f"더하기", f"/toolbox/sum").tailwind(input)
-                ui.link(f"곱하기", f"/toolbox/multi").tailwind(input)
-                ui.link(f"버퍼 계산기", f"/toolbox/cal_buffer").tailwind(input)
-                ui.link(f"버퍼 희석 계산기", f"/toolbox/cal_buffer_dilute").tailwind(input)
-                ui.link(f"선형 유속 계산기", f"/toolbox/cal_linearflow").tailwind(input)
-                ui.link(f"부피 유속 계산기", f"/toolbox/cal_flowrate").tailwind(input)
-                ui.link(f"Residence time 계산기", f"/toolbox/cal_residence").tailwind(
-                    input
-                )
-                ui.link(f"단백질 농도 계산기", f"/toolbox/cal_protein_mol").tailwind(input)
-                ui.link(f"단백질 변환", f"/toolbox/trans_dna").tailwind(input)
+                ui.link("더하기", "/toolbox/sum").classes(input)
+                ui.link("곱하기", "/toolbox/multi").classes(input)
+                ui.link("버퍼 계산기", "/toolbox/cal_buffer").classes(input)
+                ui.link("버퍼 희석 계산기", "/toolbox/cal_buffer_dilute").classes(input)
+                ui.link("선형 유속 계산기", "/toolbox/cal_linearflow").classes(input)
+                ui.link("부피 유속 계산기", "/toolbox/cal_flowrate").classes(input)
+                ui.link("Residence time 계산기", "/toolbox/cal_residence").classes(input)
+                ui.link("단백질 농도 계산기", "/toolbox/cal_protein_mol").classes(input)
+                ui.link("단백질 변환", "/toolbox/trans_dna").classes(input)
 
 
 # Detaill view
