@@ -1,171 +1,78 @@
-# Webapp for tomorrowlab
+# tomorrowlab Webapp
 
-tomorrowlab web service implemented with nicegui.
+NiceGUI 기반의 tomorrowlab 웹 서비스입니다.
 
----
-title: Docker_tutorial
-description: 
-author: Taeyoon Kim
-date: 2024-12-14
-draft: true
-category: 
-tags:
----
+## 구성
 
+| 경로 | 설명 |
+| --- | --- |
+| `app/main.py` | 진입점. 페이지 등록, 정적 파일 마운트, `ui.run()` 호출 |
+| `app/pages/` | `/`, `/about`, `/clock`, `/plot`, `/dataframe`, `/slideshow`, `/slots`, `/todos`, `/cards`, `/table`, `/chat` 페이지 |
+| `app/toolbox/` | 계산기·유전자 변환 등 생명공학 도구 (`/toolbox/*`) |
+| `app/theme.py`, `app/menu.py`, `app/style.py` | 공통 레이아웃, 사이드 메뉴, 스타일 |
+| `app/api_router.py` | API 라우터 |
+| `app/static/` | 이미지 등 정적 리소스 (`/static`) |
+| `app/requirements.txt` | `uv export`로 생성된 pip 의존성 및 해시 |
+| `pyproject.toml`, `uv.lock` | uv 프로젝트 정의 및 락 파일 |
+| `docker-compose.yml`, `app/Dockerfile` | Docker 실행 설정 |
+| `enviroment.yml` | 레거시 conda 환경 명세 |
 
-# Docker Compose 커맨드 사용법[^1]
+## 요구 사항
 
-Docker Compose는 여러 개의 컨테이너(container)로 구성된 애플리케이션을 관리하기 위한 간단한 오케스트레이션(Orchestration) 도구입니다. 이번 포스팅에서는 Compose 애플리케이션을 터미널에서 제어하기 위해 사용되는 Docker Compose 커맨드에서 대해서 알아보겠습니다.
+- Python 3.11 이상 (`.python-version`: `3.11`)
+- [uv](https://docs.astral.sh/uv/) (의존성 관리)
+- Docker / Docker Compose (컨테이너 실행 시)
 
-## -f 옵션
+## 실행
 
-Docker Compose는 기본적으로 커맨드가 실행하는 디렉토리에 있는 `docker-compose.yml` 또는 `docker-compose.yaml`를 설정 파일로 사용합니다. 다른 이름이나 경로의 파일을 Docker Compose 설정 파일로 사용하고 싶다면 `-f` 옵션으로 명시를 해줍니다.
-
-```bash
-$ docker-compose -f docker-compose-local.yml up
-```
-
-`-f` 옵션은 여러 개의 설정 파일을 사용할 때도 사용할 수 있습니다. 이 때는 나중에 나오는 설정이 앞에 나오는 설정보다 우선하게 됩니다.
-
-```bash
-$ docker-compose -f docker-compose.yml -f docker-compose-test.yml up
-```
-
-## up
-
-`docker-compose up` 커맨드는 아마도 Docker Compose에서 가장 자주 사용되는 커맨드일 텐데요. Docker Compose에 정의되어 있는 모든 서비스 컨테이너를 한 번에 생성하고 실행하기 위해서 사용합니다.
-
-보통 `-d` 옵션을 사용하여 백그라운드에서 컨테이너를 띄우는 경우가 많습니다.
+### 로컬 (uv)
 
 ```bash
-$ docker-compose up -d
-Creating network "django-app_default" with the default driver
-Creating django-app_db_1 ... done
-Creating django-app_web_1 ... done
-$
+uv sync
+uv run python app/main.py
 ```
 
-`-d` 옵션을 사용하지 않으면 현재 터미널이 컨테이너의 로그가 출력되고 `Ctrl + C`를 눌러서 탈출하는 순간 컨테이너가 모두 정지되기 때문입니다.
-
-## down
-
-`docker-compose down` 커맨드는 `docker-compose up` 커맨드와 정반대의 동작을 합니다. Docker Compose에 정의되어 있는 모든 서비스 컨테이너를 한 번에 정지시키고 삭제합니다.
+### Docker Compose
 
 ```bash
-$ docker-compose down
-Stopping django-app_web_1 ... done
-Stopping django-app_db_1  ... done
-Removing django-app_web_1 ... done
-Removing django-app_db_1  ... done
-Removing network django-app_default
+docker compose up -d
 ```
 
-## start
-
-`docker-compose start` 커맨드는 내려가 있는 있는 특정 서비스 컨테이너를 올리기 위해서 사용합니다. 대부분의 경우에는 `docker-compose up` 커맨드를 사용해도 내려간 서비스를 알아서 올려주므로 무방합니다.
+기본 포트는 `8080`이며 `http://localhost:8080`에서 접속합니다. `docker-compose.yml`은 `./app`을 컨테이너의 `/app`에 마운트하므로 소스 수정이 즉시 반영됩니다.
 
 ```bash
-$ docker-compose start web
-Starting web ... done
+docker compose ps
+docker compose logs -f app
+docker compose stop app
+docker compose down
 ```
 
-## stop
+컨테이너의 `PUID`/`PGID` 및 `STORAGE_SECRET`은 `docker-compose.yml`의 `environment`에서 변경합니다.
 
-`docker-compose stop` 커맨드는 `docker-compose start` 커맨드와 정반대의 동작을 합니다. 돌아기고 있는 특정 서비스 컨테이너를 정지시키기 위해서 사용합니다.
+## 의존성 관리
+
+`pyproject.toml`을 수정한 뒤 락 파일과 pip requirements를 함께 갱신합니다.
 
 ```bash
-$ docker-compose stop web
-Stopping django-app_web_1 ... done
+uv lock
+uv export --format requirements-txt --output-file app/requirements.txt
 ```
 
-## ps
+`pyproject.toml`의 `[tool.uv] override-dependencies`는 NiceGUI 전이 의존성의 최소 보안 버전을 고정하는 데 사용합니다.
 
-`docker-compose ps` 커맨드는 Docker Compose에 정의되어 있는 모든 서비스 컨테이너 목록을 조회할 때 사용합니다.
+## Render 배포
 
-```bash
-$ docker-compose ps
-      Name                    Command               State           Ports
-----------------------------------------------------------------------------------
-django-app_db_1    docker-entrypoint.sh postgres    Up      5432/tcp
-django-app_web_1   python manage.py runserver ...   Up      0.0.0.0:8000->8000/tcp
-```
+`.github/workflows/deploy-render.yml`이 `main` 브랜치에 push될 때 Render Deploy Hook을 호출합니다.
 
-## logs
+Render 대시보드 → 서비스 → **Settings → Build & Deploy → Deploy Hook**에서 URL을 복사한 뒤,
+GitHub 저장소 → **Settings → Secrets and variables → Actions**에 `RENDER_DEPLOY_HOOK_URL` 시크릿으로 등록하면 됩니다.
 
-`docker-compose logs` 커맨드는 서비스 컨테이너의 로그를 확인하고 싶을 때 사용하며, 보통 `-f` 옵션을 붙여서 실시간 로그를 확인합니다.
+Render 서비스의 빌드/실행 설정은 다음과 같이 맞춥니다:
 
-```bash
-$ docker-compose logs -f web
-Attaching to django-app_web_1
-web_1  | Watching for file changes with StatReloader
-web_1  | Performing system checks...
-web_1  |
-web_1  | System check identified no issues (0 silenced).
-web_1  |
-web_1  | May 30, 2020 - 22:16:29
-web_1  | Django version 3.0.6, using settings 'our_project.settings'
-web_1  | Starting development server at http://0:8000/
-web_1  | Quit the server with CONTROL-C.
-```
+- **Build Command**: `pip install -r app/requirements.txt`
+- **Start Command**: `python app/main.py`
+- **Environment**: Python 3, 포트 `8080` (`ui.run()` 기본값)
 
-## exec
+## 라이선스
 
-`docker-compose exec` 커맨드는 실행 중인 서비스 컨테이너를 대상으로 어떤 명령어를 날릴 때 사용합니다.
-
-```bash
-$ docker-compose exec db psql postgres postgres
-psql (12.2 (Debian 12.2-2.pgdg100+1))
-Type "help" for help.
-
-postgres=#
-```
-
-## run
-
-`docker-compose run` 커맨드는 서비스 컨테이너의 특정 명령어를 일회성으로 실행할 때 사용합니다.
-
-```bash
-$ docker-compose run web env
-PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-HOSTNAME=10757eb6642e
-TERM=xterm
-LANG=C.UTF-8
-GPG_KEY=E3FF2839C048B25C084DEBE9B26995E310250568
-PYTHON_VERSION=3.8.2
-PYTHON_PIP_VERSION=20.1
-PYTHON_GET_PIP_URL=https://github.com/pypa/get-pip/raw/1fe530e9e3d800be94e04f6428460fc4fb94f5a9/get-pip.py
-PYTHON_GET_PIP_SHA256=ce486cddac44e99496a702aa5c06c5028414ef48fdfd5242cd2fe559b13d4348
-PYTHONUNBUFFERED=1
-HOME=/root
-```
-
-## config
-
-`docker-compose config` 커맨드는 Docker Compose 설정을 확인할 때 사용합니다. `-f` 옵션으로 여러 개의 설정 파일을 사용할 때, 최종적으로 어떻게 설정이 적용되는지 확인해볼 때 유용합니다.
-
-```bash
-docker-compose config
-services:
-  db:
-    environment:
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_USER: postgres
-    image: postgres
-  web:
-    build:
-      context: /Users/dale/temp/django-app
-    command: python manage.py runserver 0:8000
-    depends_on:
-    - db
-    ports:
-    - 8000:8000/tcp
-    volumes:
-    - /Users/dale/temp/django-app:/web:rw
-version: '3.0'
-```
-
-이상으로 자주 사용되는 Docker Compose 커맨드 위주로 간단하게 어떻게 사용하는지 살펴보았습니다. Docker Compose의 다른 커맨드는 [Docker 공식 레퍼런스](https://docs.docker.com/compose/reference/)를 참고 바랍니다.
-
-# Reference
-
-[^1]: https://www.daleseo.com/docker-compose/
+[LICENSE](LICENSE) 참고.
